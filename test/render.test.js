@@ -135,6 +135,11 @@ test('a badge sits on the top-right corner of its field, never over the next one
   assert.match(css, /\.ug \.ug-mark \{[^}]*transform: translate\(-50%, -50%\)/);
 });
 
+test('screenshots keep their aspect ratio when the column is narrower', () => {
+  const f = fixture();
+  assert.match(f.read('assets/guide.css'), /\.ug-shot img \{[^}]*height: auto/);
+});
+
 test('embed mode hides the site header', () => {
   const f = fixture();
   assert.match(f.read('index.html'), /embed=1/);

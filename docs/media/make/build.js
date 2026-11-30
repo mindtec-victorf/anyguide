@@ -73,13 +73,13 @@ async function main() {
   await new Promise((r) => app.listen(0, '127.0.0.1', r));
   const g = path.join(tmp, 'userguide');
   fs.mkdirSync(g);
-  fs.writeFileSync(path.join(g, 'guide.yaml'), `system: { name: Acme CRM, base: 'http://127.0.0.1:${app.address().port}' }\nmodules: [customers]\n`);
+  fs.writeFileSync(path.join(g, 'guide.yaml'), `system: { name: Acme CRM, base: 'http://127.0.0.1:${app.address().port}' }\nmodules: [customers]\nviewport: { width: 960, height: 640 }\n`);
   fs.writeFileSync(path.join(g, 'customers.yaml'), MODULE);
   await cli(['build', '--config', g], tmp);
   const srv = await serve(path.join(g, 'site'));
   const base = `http://127.0.0.1:${srv.address().port}/`;
   const browser = await playwright().chromium.launch();
-  const viewport = { width: 1200, height: 760 };
+  const viewport = { width: 1100, height: 720 };
   const ctx = await browser.newContext({ viewport, recordVideo: { dir: tmp, size: viewport } });
   const page = await ctx.newPage();
   await page.goto(base + 'index.html');
@@ -101,7 +101,7 @@ async function main() {
   await ctx.close();
   const webm = path.join(tmp, 'tour.webm');
   fs.renameSync(await video.path(), webm);
-  toGif(webm, path.join(MEDIA, 'tour.gif'), 900, 12);
+  toGif(webm, path.join(MEDIA, 'tour.gif'), 1000, 12);
   const shot = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   await shot.goto(base + 'customers/create-customer.html');
   await shot.waitForTimeout(500);

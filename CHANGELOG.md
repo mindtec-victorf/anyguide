@@ -2,6 +2,7 @@
 
 ## 1.0.1
 
+- Screenshots keep their aspect ratio in the site and the PDF; they were stretched when the column was narrower than the shot.
 - A field's number sits on its top-right corner, so it never covers the next field of a two-column form.
 - Counts use the singular label for one (`stepCountOne`, `procedureCountOne` in the voice).
 - README with the logo, a tour of a generated help center and a generated article.
