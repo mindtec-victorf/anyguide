@@ -34,6 +34,19 @@ blurred, and builds a help center and a PDF. Host it anywhere, or serve it behin
 - **Any stack.** A static folder: Laravel, Django, Express, nginx, an `<iframe>`, S3 or Pages.
 - **Stays current.** `anyguide check` tells which procedures' screens changed.
 
+## How it works
+
+![1. The agent writes intent: click New customer, fill Name and Email, select Status, click Save. 2. AnyGuide runs it once in a headless browser and shoots the screen with the fields numbered and the click marked. 3. It publishes a help center and an A4 PDF.](docs/media/how.png)
+
+## Personal data stays out
+
+Screenshots come from a real app with real data. Before every shot, AnyGuide blurs it in the page:
+e-mails, CPF/CNPJ, phone and card numbers, names in name columns, the signed-in user and any
+selector you add. Values the guide types itself stay readable. If blurring fails, the screenshot is
+not taken and the build stops.
+
+![The same customer list, as the app shows it and as it appears in the guide: names, e-mails, phones and the signed-in user blurred](docs/media/privacy.png)
+
 ## Install
 
 ```bash
@@ -73,11 +86,6 @@ blocks:
       result: The customer appears in the list.
   - fields: { route: /customers/new }
 ```
-
-That is the whole input. This is the article it becomes, with the customers' names, e-mails and
-phones blurred:
-
-<p align="center"><img src="docs/media/article.png" width="720" alt="The Create a customer article: two screenshots with the clicked button and numbered fields, and the steps written below"></p>
 
 Or record it: `anyguide record create-customer --start /customers` opens a window and writes the
 steps as you go.

@@ -6,6 +6,7 @@ const http = require('http');
 const { execFileSync, spawn } = require('child_process');
 const { playwright } = require('../../../skills/guide/scripts/lib/runtime');
 const { createApp } = require('./acme-app');
+const { blur } = require('../../../skills/guide/scripts/lib/censor');
 
 const MEDIA = path.join(__dirname, '..');
 const CLI = path.join(__dirname, '..', '..', '..', 'skills', 'guide', 'scripts', 'anyguide.js');
@@ -106,9 +107,69 @@ async function main() {
   await shot.goto(base + 'customers/create-customer.html');
   await shot.waitForTimeout(500);
   await shot.screenshot({ path: path.join(MEDIA, 'article.png'), fullPage: true });
+  await privacyImage(browser, `http://127.0.0.1:${app.address().port}/customers`);
+  await howImage(browser, base);
   await browser.close();
   srv.close();
   app.close();
 }
+
+const CARD = `*{box-sizing:border-box}body{margin:0;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;background:linear-gradient(135deg,#eef2ff,#ecfeff)}
+.wrap{padding:44px 48px}h2{margin:0 0 6px;font-size:30px;letter-spacing:-.02em}p.sub{margin:0 0 30px;color:#475569;font-size:17px}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px;margin-bottom:10px}
+.frame{background:#fff;border-radius:16px;padding:12px;box-shadow:0 20px 50px #0f172a22}.frame img{display:block;width:100%;border-radius:8px}`;
+
+/** Renders an HTML card at a fixed size and saves it as a PNG in the media folder. */
+async function card(browser, html, file, width) {
+  const page = await browser.newPage({ viewport: { width, height: 400 }, deviceScaleFactor: 2 });
+  await page.setContent(html, { waitUntil: 'load' });
+  await page.screenshot({ path: path.join(MEDIA, file), fullPage: true });
+  await page.close();
+  console.log(path.join(MEDIA, file));
+}
+
+/** Shoots the same screen raw and as AnyGuide blurs it, side by side. */
+async function privacyImage(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 960, height: 420 } });
+  await page.goto(url);
+  const raw = (await page.screenshot()).toString('base64');
+  await blur(page, { mask: [], typed: [] });
+  const safe = (await page.screenshot()).toString('base64');
+  await page.close();
+  const html = `<!doctype html><meta charset="utf-8"><style>${CARD}
+.cols{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center}.arrow{font-size:40px;color:#4f46e5;text-align:center;font-weight:800}
+.raw .tag{background:#fee2e2;color:#991b1b}.safe .tag{background:#dcfce7;color:#166534}
+ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:28px 0 0}li{background:#fff;border:1px solid #c7d2fe;border-radius:999px;padding:6px 14px;font-weight:600;color:#3730a3;font-size:14px}</style>
+<div class="wrap"><h2>Personal data never reaches the guide</h2><p class="sub">Every screenshot is blurred in the page before it is taken. Values the guide types itself stay readable.</p>
+<div class="cols"><div class="raw"><span class="tag">Your app</span><div class="frame"><img src="data:image/png;base64,${raw}"></div></div><div class="arrow">&#8594;</div>
+<div class="safe"><span class="tag">In the guide</span><div class="frame"><img src="data:image/png;base64,${safe}"></div></div></div>
+<ul><li>E-mails</li><li>CPF / CNPJ</li><li>Phone numbers</li><li>Card numbers</li><li>Names in name columns</li><li>The signed-in user</li><li>Your own selectors</li></ul></div>`;
+  await card(browser, html, 'privacy.png', 1400);
+}
+
+/** Shows the three stages: intent written by the agent, the marked screenshot of one run, the help center and PDF. */
+async function howImage(browser, base) {
+  const fig = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 });
+  await fig.goto(base + 'customers/create-customer.html');
+  const shotData = (await fig.locator('figure.ug-shot').nth(1).screenshot()).toString('base64');
+  await fig.close();
+  const article = fs.readFileSync(path.join(MEDIA, 'article.png')).toString('base64');
+  const yaml = ['- procedure:', '    id: create-customer', '    title: Create a customer', '    start: /customers', '    steps:', '      - click: New customer',
+    '      - fill: { Name: Maria Souza,', '                Email: maria@acme.com }', '      - select: { Status: Active }', '      - click: Save']
+    .map((l) => esc(l).replace(/(click|fill|select)(?=:)/g, '<b>$1</b>')).join('\n');
+  const html = `<!doctype html><meta charset="utf-8"><style>${CARD}
+.steps{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:26px;align-items:start}.n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#4f46e5;color:#fff;font-weight:800;margin-right:10px}
+h3{display:flex;align-items:center;margin:0 0 6px;font-size:20px}.d{color:#475569;margin:0 0 14px;font-size:15px;min-height:46px}
+pre{margin:0;background:#0f172a;color:#cbd5e1;border-radius:14px;padding:18px;font:14px/1.6 "DejaVu Sans Mono",Menlo,Consolas,monospace;box-shadow:0 20px 50px #0f172a33}pre b{color:#a5b4fc;font-weight:700}
+.thumb{height:360px;overflow:hidden}.pdf{display:inline-block;margin-top:12px;background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;color:#b91c1c;box-shadow:0 6px 18px #0f172a18}</style>
+<div class="wrap"><h2>How a guide is made</h2><p class="sub">The agent writes intent. AnyGuide does the rest, once, against your local app.</p><div class="steps">
+<div><h3><span class="n">1</span>Write intent</h3><p class="d">Targets are the names on screen. No selectors, no prose.</p><pre>${yaml}</pre></div>
+<div><h3><span class="n">2</span>Run it once</h3><p class="d">One headless browser. Fields numbered, the click marked, one shot per screen state.</p><img src="data:image/png;base64,${shotData}" style="display:block;width:100%;border-radius:16px;box-shadow:0 20px 50px #0f172a22"></div>
+<div><h3><span class="n">3</span>Publish</h3><p class="d">Sentences from the voice file. A static help center and an A4 PDF.</p><div class="frame thumb"><img src="data:image/png;base64,${article}"></div><span class="pdf">PDF &#8681; manual.pdf</span></div>
+</div></div>`;
+  await card(browser, html, 'how.png', 1400);
+}
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 main();
