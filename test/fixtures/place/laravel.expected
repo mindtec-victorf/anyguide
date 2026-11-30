@@ -1,0 +1,6 @@
+Route::middleware('auth')->get('/help/{path?}', function (string $path = 'index.html') {
+    $base = realpath(base_path('userguide/site'));
+    $file = realpath($base . DIRECTORY_SEPARATOR . ($path === '' ? 'index.html' : $path));
+    abort_unless($file && str_starts_with($file, $base . DIRECTORY_SEPARATOR) && is_file($file), 404);
+    return response()->file($file);
+})->where('path', '.*');

@@ -105,4 +105,16 @@ async function importCmd(ctx) {
   return { result: { id: doc.id, module, file: target }, text: `added ${doc.id} to ${target}\n` };
 }
 
-module.exports = { lint, map, build, check, record, importCmd };
+/** Prints how to serve the site behind the system's login or embed it, and the menu link; writes nothing. */
+async function place(ctx) {
+  const { snippet, detectStack } = require('./place');
+  const stack = ctx.values.stack || detectStack(ctx.cwd);
+  const route = (ctx.values.route || '/help').replace(/\/+$/, '');
+  const site = path.relative(ctx.cwd, path.join(ctx.configDir, 'site')).split(path.sep).join('/') || '.';
+  const code = snippet(stack, { route, site, abs: path.join(ctx.configDir, 'site').split(path.sep).join('/') });
+  const menu = `<a href="${route}/index.html">Help</a>`;
+  const note = stack === 'nginx' ? 'This location is public; put it behind the same login as the system.' : stack === 'iframe' ? `Serve ${site} at ${route}/ behind the system's login, then embed it.` : 'Replace the login guard with the one the system already uses.';
+  return { result: { stack, route, site, snippet: code, menu, note }, text: `${code}\nMenu item:\n${menu}\n\n${note}\n` };
+}
+
+module.exports = { lint, map, build, check, record, importCmd, place };

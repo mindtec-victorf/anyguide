@@ -1,0 +1,2 @@
+const path = require('path');
+app.use('/help', requireLogin, express.static(path.join(__dirname, 'userguide/site'), { index: 'index.html' }));
