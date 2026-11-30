@@ -22,7 +22,7 @@ async function map(ctx) {
   const { localBase, resolveUrl, openBrowser, settle, navError } = require('./browser');
   const { mapPage, MapCache, mapText } = require('./domap');
   if (!ctx.args[0]) throw new GuideError('usage', 'usage: anyguide map <url|path>', EXIT.USAGE);
-  const guide = loadGuide(ctx.configDir);
+  const guide = loadGuide(ctx.configDir, { settingsOnly: true });
   const url = resolveUrl(localBase(guide), ctx.args[0]);
   const cache = new MapCache(path.join(ctx.configDir, '.anyguide'));
   let m = cache.get(url, MAP_TTL_MS);

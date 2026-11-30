@@ -47,13 +47,13 @@ function blockType(b) {
   return b && typeof b === 'object' ? Object.keys(b)[0] : null;
 }
 
-/** Loads guide.yaml and its module files into one guide object with normalized procedure steps. */
-function loadGuide(dir) {
+/** Loads guide.yaml and, unless settingsOnly, its module files into one guide object with normalized procedure steps. */
+function loadGuide(dir, { settingsOnly = false } = {}) {
   const file = path.join(dir, 'guide.yaml');
   if (!fs.existsSync(file)) throw new GuideError('no_guide', `no guide at ${file}; run anyguide init`, EXIT.USAGE);
   const g = readYaml(file);
   const rel = (p) => (p ? path.resolve(dir, p) : null);
-  const modules = (g.modules || []).map((id) => {
+  const modules = (settingsOnly ? [] : g.modules || []).map((id) => {
     if (!ID.test(String(id))) throw new GuideError('bad_guide', `module id "${id}" must be letters, digits, - or _`, EXIT.FAILED);
     const m = readYaml(path.join(dir, `${id}.yaml`));
     const blocks = (m.blocks || []).map((b) => {

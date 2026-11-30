@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- `anyguide map` reads only the guide settings, so it works before the modules listed in `guide.yaml` are written.
+- README: an agent at work, use from the command line and in CI, concrete timings.
+
 ## 1.0.1
 
 - Screenshots keep their aspect ratio in the site and the PDF; they were stretched when the column was narrower than the shot.
