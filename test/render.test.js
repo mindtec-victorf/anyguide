@@ -146,4 +146,5 @@ test('home lists topics, common tasks and what is new', () => {
   assert.match(html, /href="customers\/index\.html"/);
   assert.match(html, /href="customers\/create-customer\.html"/);
   assert.match(html, /Export added\./);
+  assert.match(html, /<span class="ug-count">2 procedures<\/span>/);
 });

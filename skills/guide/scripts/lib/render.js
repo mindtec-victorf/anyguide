@@ -145,7 +145,7 @@ function homePage(ctx) {
   const news = ctx.guide.modules.flatMap((m) => m.blocks.filter((b) => blockType(b) === 'changelog').flatMap((b) => b.changelog.entries || []))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 3);
   const body = `<section class="ug-hero"><div class="ug-hero-in"><h1>${esc(L.home)}</h1><div class="ug-search ug-search-hero" data-placeholder="${esc(L.search)}" data-empty="${esc(L.noResults)}"></div></div></section>
-<div class="ug-wrap"><h2 class="ug-sec">${esc(L.topics)}</h2><div class="ug-topics">${ctx.guide.modules.map((m) => `<a class="ug-topic" href="${esc(m.id)}/index.html"><h3>${esc(m.title)}</h3>${m.summary ? `<p>${inline(m.summary)}</p>` : ''}<span class="ug-count">${ctx.procs[m.id].length}</span></a>`).join('')}</div>
+<div class="ug-wrap"><h2 class="ug-sec">${esc(L.topics)}</h2><div class="ug-topics">${ctx.guide.modules.map((m) => `<a class="ug-topic" href="${esc(m.id)}/index.html"><h3>${esc(m.title)}</h3>${m.summary ? `<p>${inline(m.summary)}</p>` : ''}<span class="ug-count">${esc(L.procedureCount.replace('{n}', ctx.procs[m.id].length))}</span></a>`).join('')}</div>
 <div class="ug-cols2"><section><h2 class="ug-sec">${esc(L.common)}</h2><ul class="ug-tasks">${tasks.map((p) => `<li><a href="${esc(p.m.id)}/${esc(p.id)}.html"><b>${esc(p.title)}</b><span>${esc(p.m.title)}</span></a></li>`).join('')}</ul></section>
 ${news.length ? `<section><h2 class="ug-sec">${esc(L.whatsNew)}</h2>${news.map((e) => `<div class="ug-news"><b>${esc(e.version)}</b> ${esc(e.date || '')}${(e.changes || []).map((c) => `<p>${inline(c)}</p>`).join('')}</div>`).join('')}</section>` : ''}</div></div>`;
   return layout(ctx, '', ctx.labels.home, body, 'ug-home');

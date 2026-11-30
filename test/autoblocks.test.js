@@ -34,8 +34,8 @@ blocks:
       title: The customer form
       route: /customers/new
       callouts:
-        - { target: Name, text: Full name as on the document. }
         - { target: Status, text: Inactive customers leave the lists. }
+        - { target: CPF, text: Only digits. }
   - fields: { route: /customers/new }
 `;
 
@@ -56,7 +56,8 @@ test('a screen block is shot once with one badge per callout', async () => {
     const doc = JSON.parse(fs.readFileSync(path.join(cfg, '.anyguide', 'steps', 'customer-form.json'), 'utf8'));
     assert.equal(doc.shots.length, 1);
     assert.deepEqual(doc.shots[0].marks.map((m) => m.kind), ['badge', 'badge']);
-    assert.equal(doc.steps[0].text, 'Full name as on the document.');
+    assert.equal(doc.steps[0].text, 'Inactive customers leave the lists.');
+    assert.ok(doc.shots[0].box[1] < 60, 'the crop reaches above the page heading');
     assert.ok(fs.existsSync(path.join(cfg, '.anyguide', 'steps', 'fields-customers-2.json')));
   } finally {
     await app.close();

@@ -51,6 +51,7 @@
     "stepCount": "{n} steps",
     "overview": "Overview",
     "optional": "Optional",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "procedureCount": "{n} procedures"
   }
 }

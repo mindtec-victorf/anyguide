@@ -45,11 +45,16 @@ function settingsHash(guide, voice) {
 async function shoot(page, cdp, entries, ctx) {
   await blur(page, { mask: ctx.guide.mask, typed: ctx.typed });
   const boxes = await boxesOf(page, entries.map((e) => e.css));
-  const doc = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight, scrollY]);
+  const doc = await page.evaluate(() => {
+    const h = document.querySelector('main h1, h1');
+    const r = h && h.getBoundingClientRect();
+    return [document.documentElement.scrollWidth, document.documentElement.scrollHeight, scrollY, r && r.height ? r.y + scrollY : null];
+  });
   const width = Math.min(doc[0], ctx.guide.viewport.width);
   const present = boxes.filter(Boolean);
   let y0 = present.length ? Math.max(0, Math.min(...present.map((b) => b[1])) - PAD) : doc[2];
   let y1 = present.length ? Math.min(doc[1], Math.max(...present.map((b) => b[1] + b[3])) + PAD) : Math.min(doc[1], doc[2] + ctx.guide.viewport.height);
+  if (doc[3] != null && doc[3] < y0 && y1 - doc[3] <= ctx.guide.viewport.height) y0 = Math.max(0, Math.round(doc[3]) - PAD);
   if (y1 - y0 < MIN_HEIGHT) { y1 = Math.min(doc[1], y0 + MIN_HEIGHT); y0 = Math.max(0, y1 - MIN_HEIGHT); }
   const clip = { x: 0, y: y0, width, height: y1 - y0, scale: 1 };
   const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 80, clip, captureBeyondViewport: true });
