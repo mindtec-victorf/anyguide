@@ -2,7 +2,7 @@
 const { ACTIONS, BLOCKS, blockType } = require('./source');
 const { stepText } = require('./voice');
 
-const REQUIRED = { procedure: ['id', 'title', 'start', 'steps'], concept: ['id', 'title', 'definition'], screen: ['id', 'title', 'route'], admonition: ['kind', 'text'] };
+const REQUIRED = { procedure: ['id', 'title', 'start', 'steps'], concept: ['id', 'title', 'definition'], screen: ['id', 'title', 'route'], fields: ['route'], admonition: ['kind', 'text'] };
 const KINDS = ['note', 'tip', 'important', 'caution', 'warning'];
 
 /** Checks a guide's structure and wording against the voice and returns every issue found. */

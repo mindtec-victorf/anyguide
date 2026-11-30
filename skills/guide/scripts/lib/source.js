@@ -76,4 +76,24 @@ function procedures(guide) {
   return guide.modules.flatMap((m) => m.blocks.filter((b) => blockType(b) === 'procedure').map((b) => ({ module: m.id, ...b.procedure })));
 }
 
-module.exports = { ACTIONS, BLOCKS, loadGuide, readYaml, expandStep, parseTarget, blockType, procedures };
+/** Returns the id a fields block is stored under. */
+function fieldsId(moduleId, index, data) {
+  return data.id || `fields-${moduleId}-${index + 1}`;
+}
+
+/** Lists everything the capture visits: procedures, screens as one shot of their callouts, and fields blocks as a mapped page. */
+function capturables(guide) {
+  return guide.modules.flatMap((m) => m.blocks.map((b, i) => {
+    const type = blockType(b);
+    const d = b[type] || {};
+    if (type === 'procedure') return { kind: 'procedure', module: m.id, ...d };
+    if (type === 'screen') {
+      return { kind: 'screen', module: m.id, id: d.id, title: d.title, start: d.route,
+        steps: (d.callouts || []).map((c) => ({ action: 'show', target: parseTarget(c.target), text: c.text })) };
+    }
+    if (type === 'fields') return { kind: 'fields', module: m.id, id: fieldsId(m.id, i, d), title: d.title, start: d.route, steps: [] };
+    return null;
+  }).filter(Boolean));
+}
+
+module.exports = { ACTIONS, BLOCKS, loadGuide, readYaml, expandStep, parseTarget, blockType, procedures, capturables, fieldsId };

@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const cp = require('child_process');
 const { EXIT, GuideError } = require('./contract');
-const { procedures } = require('./source');
+const { capturables } = require('./source');
 const { stepText } = require('./voice');
 const { mapPage, structuralHash, MapCache } = require('./domap');
 const { resolveTarget } = require('./resolve');
@@ -21,7 +21,7 @@ const sha = (v) => crypto.createHash('sha1').update(typeof v === 'string' ? v : 
 
 /** Returns the fingerprint of a procedure's authored content, which decides whether it must be shot again. */
 function sourceHash(proc) {
-  const { module, ...rest } = proc;
+  const { module, kind, ...rest } = proc;
   return sha(rest);
 }
 
@@ -134,7 +134,7 @@ async function captureProcedure(b, proc, ctx) {
   if (group.length) commit(await shoot(page, cdp, group, ctx));
   return {
     doc: {
-      schema: 'anyguide.steps/1', id: proc.id, module: proc.module, title: proc.title, start: proc.start,
+      schema: 'anyguide.steps/1', id: proc.id, kind: proc.kind, module: proc.module, title: proc.title, start: proc.start,
       source: sourceHash(proc), pages, at: new Date().toISOString(),
       shots: shots.map(({ box, size, marks }) => ({ box, size, marks })),
       steps: out.map((e) => ({
@@ -194,7 +194,7 @@ function reset(guide) {
 
 /** Captures every procedure of the guide (or those in only) in one browser, skipping those whose content and screens did not change. */
 async function captureGuide(guide, { only, fresh, cacheDir, voice }) {
-  const list = procedures(guide).filter((p) => !only || only.includes(p.id));
+  const list = capturables(guide).filter((p) => !only || only.includes(p.id));
   const result = { captured: [], skipped: [], failed: [], shots: 0 };
   const b = await openBrowser(guide);
   b.cdp = await b.context.newCDPSession(b.page);
