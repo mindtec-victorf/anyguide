@@ -29,7 +29,8 @@ function recorderScript() {
   document.addEventListener('input', (e) => {
     const el = e.target;
     const type = (el.type || '').toLowerCase();
-    if ((el.tagName === 'INPUT' && !['checkbox', 'radio', 'file'].includes(type)) || el.tagName === 'TEXTAREA') send('fill', el, el.value);
+    const secret = type === 'password' || /one-time-code|cc-|password/.test(el.autocomplete || '');
+    if ((el.tagName === 'INPUT' && !['checkbox', 'radio', 'file'].includes(type)) || el.tagName === 'TEXTAREA') send('fill', el, secret ? 'env:ANYGUIDE_SECRET' : el.value);
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) window.__anyguideDone(); }, true);
 })();`;

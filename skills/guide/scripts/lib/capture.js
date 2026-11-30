@@ -56,13 +56,19 @@ async function shoot(page, cdp, entries, ctx) {
   return { buffer, box: [0, y0, width, y1 - y0], size: [width, y1 - y0], marks };
 }
 
+/** Returns a step value, reading env:NAME values from the environment so secrets never live in the guide. */
+function valueOf(v) {
+  const s = String(v ?? '');
+  return s.startsWith('env:') ? process.env[s.slice(4)] ?? '' : s;
+}
+
 /** Performs one step on the page through the element the resolver picked. */
 async function perform(page, base, step, css, guideDir) {
   const loc = css ? page.locator(css) : null;
   const o = { timeout: ACTION_TIMEOUT };
   switch (step.action) {
     case 'click': return loc.click(o);
-    case 'fill': return loc.fill(step.value ?? '', o);
+    case 'fill': return loc.fill(valueOf(step.value), o);
     case 'select': return loc.selectOption({ label: step.value }, o).catch(() => loc.selectOption(step.value, o));
     case 'check': return loc.check(o);
     case 'upload': return loc.setInputFiles(path.resolve(guideDir, step.value), o);
@@ -86,7 +92,7 @@ async function open(page, url) {
 /** Runs a procedure once against the app and returns its anyguide.steps/1 document and shot buffers. */
 async function captureProcedure(b, proc, ctx) {
   const { page, cdp, base } = b;
-  ctx.typed = proc.steps.filter((s) => VALUE_ONLY.includes(s.action) && s.value != null).map((s) => s.value);
+  ctx.typed = proc.steps.filter((s) => VALUE_ONLY.includes(s.action) && s.value != null && !String(s.value).startsWith('env:')).map((s) => s.value);
   await open(page, resolveUrl(base, proc.start));
   const ignore = ctx.guide.ignore;
   let map = await mapPage(page, { ignore });
@@ -219,4 +225,4 @@ async function captureGuide(guide, { only, fresh, cacheDir, voice }) {
   return result;
 }
 
-module.exports = { captureGuide, captureProcedure, readSteps, sourceHash, unchanged };
+module.exports = { captureGuide, captureProcedure, readSteps, sourceHash, unchanged, valueOf };

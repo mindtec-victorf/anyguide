@@ -39,6 +39,31 @@ test('a recorded session becomes intent steps in the module', async () => {
   assert.equal(proc.start, '/customers');
 });
 
+test('a password is never written to the guide', async () => {
+  const cfg = guideDir();
+  await record('sign-in', '/customers/new', loadGuide(cfg), {
+    headless: true,
+    drive: async (page) => {
+      await page.evaluate(() => {
+        const l = document.createElement('label');
+        l.innerHTML = 'Password <input type="password" name="pw">';
+        document.querySelector('form').prepend(l);
+      });
+      await page.getByLabel('Password').fill('hunter2-secret');
+    },
+  });
+  const yaml = fs.readFileSync(path.join(cfg, 'customers.yaml'), 'utf8');
+  assert.doesNotMatch(yaml, /hunter2/);
+  assert.match(yaml, /Password: env:ANYGUIDE_SECRET/);
+});
+
+test('an env: value is read from the environment when the step runs', () => {
+  const { valueOf } = require('../skills/guide/scripts/lib/capture');
+  process.env.ANYGUIDE_SECRET = 's3';
+  assert.equal(valueOf('env:ANYGUIDE_SECRET'), 's3');
+  assert.equal(valueOf('plain'), 'plain');
+});
+
 test('import adds a procedure from an anyguide.steps/1 file', async () => {
   const cfg = guideDir();
   const file = path.join(tmpdir(), 'run.json');
