@@ -82,7 +82,7 @@ test('code carries no comment other than function documentation', () => {
 });
 
 test('the repository names no company or client', () => {
-  const hits = jsFiles(['skills', 'test', 'perf']).concat(['README.md', 'docs/reference.md'].map((f) => path.join(ROOT, f)).filter((f) => fs.existsSync(f)))
+  const hits = jsFiles(['skills', 'test', 'perf']).filter((f) => f !== __filename).concat(['README.md', 'docs/reference.md'].map((f) => path.join(ROOT, f)).filter((f) => fs.existsSync(f)))
     .filter((f) => /\b(mindtec|sicoob)\b/i.test(fs.readFileSync(f, 'utf8').replace(/github\.com\/mindtec-victorf/gi, '')))
     .map((f) => path.relative(ROOT, f));
   assert.deepEqual(hits, []);
