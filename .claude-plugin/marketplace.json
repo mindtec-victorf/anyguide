@@ -1,0 +1,16 @@
+{
+  "name": "anyguide",
+  "owner": {
+    "name": "AnyGuide contributors"
+  },
+  "plugins": [
+    {
+      "name": "anyguide",
+      "source": "./",
+      "description": "Illustrated user manuals of any web system, hosted anywhere or embedded in the system."
+    }
+  ],
+  "metadata": {
+    "description": "AnyGuide — illustrated user manuals of any web system."
+  }
+}

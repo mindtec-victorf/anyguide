@@ -1,0 +1,38 @@
+{
+  "name": "anyguide",
+  "version": "1.0.0",
+  "description": "Illustrated user manuals of any web system, captured from short intent-based procedures, hosted anywhere or embedded in the system.",
+  "license": "PolyForm-Shield-1.0.0",
+  "bin": {
+    "anyguide": "skills/guide/scripts/anyguide.js"
+  },
+  "files": [
+    "skills/",
+    ".claude-plugin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\" && node --test perf/budgets.js"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
+  "keywords": ["user-guide", "manual", "documentation", "screenshots", "playwright", "claude-code", "plugin", "agent"],
+  "author": "AnyGuide contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mindtec-victorf/anyguide.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mindtec-victorf/anyguide/issues"
+  }
+}
