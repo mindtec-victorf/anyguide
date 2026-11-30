@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 /** Runs in the page: lists interactive elements and dialogs with role, accessible name, state, box and a unique css path. */
-function inPageMap(ignore) {
+function inPageMap(ignore, only) {
   const SEL = 'a[href],button,input:not([type=hidden]),select,textarea,summary,dialog,[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[role=menuitem],[role=combobox],[role=textbox],[role=switch],[onclick],[contenteditable=true]';
   const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const roleOf = (el) => {
@@ -69,7 +69,7 @@ function inPageMap(ignore) {
   const modal = document.querySelector('dialog:modal');
   const reachable = (el) => !el.closest('[inert]') && (!modal || modal.contains(el));
   const elements = [];
-  for (const el of document.querySelectorAll(SEL)) {
+  for (const el of only ? [only] : document.querySelectorAll(SEL)) {
     const rects = el.getClientRects();
     const st = getComputedStyle(el);
     const r = el.getBoundingClientRect();
@@ -136,4 +136,4 @@ function mapText(map) {
     .join('\n') + '\n';
 }
 
-module.exports = { mapPage, structuralHash, MapCache, mapText };
+module.exports = { mapPage, structuralHash, MapCache, mapText, inPageMap };

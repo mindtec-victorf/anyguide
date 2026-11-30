@@ -79,4 +79,30 @@ async function check(ctx) {
   return { exit: changed.length ? EXIT.CHANGED : EXIT.OK, result: { changed, update: ids.length ? `anyguide build --only ${ids.join(',')}` : null }, text };
 }
 
-module.exports = { lint, map, build, check };
+/** Records a procedure in a browser window and appends it to a module. */
+async function record(ctx) {
+  const id = ctx.args[0];
+  if (!id || !ctx.values.start) throw new GuideError('usage', 'usage: anyguide record <id> --start <path> [--module m]', EXIT.USAGE);
+  const guide = loadGuide(ctx.configDir);
+  const steps = await require('./record').record(id, ctx.values.start, guide, { headless: !!ctx.values.headless, module: ctx.values.module });
+  return { result: { id, steps }, text: `recorded ${steps.length} steps into ${id}\n` };
+}
+
+/** Adds a procedure from an anyguide.steps/1 file; the capture is redone by build. */
+async function importCmd(ctx) {
+  const fs = require('fs');
+  const { authored, humanize, appendProcedure } = require('./author');
+  const file = ctx.args[0];
+  if (!file) throw new GuideError('usage', 'usage: anyguide import <steps.json> [--module m]', EXIT.USAGE);
+  let doc;
+  try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new GuideError('bad_steps', `cannot read ${file}: ${e.message}`, EXIT.USAGE); }
+  if (doc.schema !== 'anyguide.steps/1' || !doc.id || !doc.start || !Array.isArray(doc.steps)) throw new GuideError('bad_steps', `${file} is not an anyguide.steps/1 document`, EXIT.USAGE);
+  const guide = loadGuide(ctx.configDir);
+  const module = ctx.values.module || guide.modules[0]?.id || 'guide';
+  const proc = { id: doc.id, title: doc.title || humanize(doc.id), start: doc.start, steps: authored(doc.steps) };
+  if (doc.result) proc.result = doc.result;
+  const target = appendProcedure(guide.dir, module, proc);
+  return { result: { id: doc.id, module, file: target }, text: `added ${doc.id} to ${target}\n` };
+}
+
+module.exports = { lint, map, build, check, record, importCmd };
