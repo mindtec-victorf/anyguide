@@ -46,7 +46,7 @@ function parse(argv) {
       args: argv, allowPositionals: true, strict: true,
       options: {
         json: { type: 'boolean' }, config: { type: 'string' }, only: { type: 'string' }, start: { type: 'string' },
-        module: { type: 'string' }, stack: { type: 'string' }, route: { type: 'string' }, headless: { type: 'boolean' },
+        module: { type: 'string' }, stack: { type: 'string' }, route: { type: 'string' }, headless: { type: 'boolean' }, fresh: { type: 'boolean' }, 'no-site': { type: 'boolean' },
         help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
       },
     });

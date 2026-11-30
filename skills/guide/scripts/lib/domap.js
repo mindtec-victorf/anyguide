@@ -66,6 +66,8 @@ function inPageMap(ignore) {
     return parts.join(' > ');
   };
   const isIgnored = (el) => ignore.some((s) => { try { return !!el.closest(s); } catch (_) { return false; } });
+  const modal = document.querySelector('dialog:modal');
+  const reachable = (el) => !el.closest('[inert]') && (!modal || modal.contains(el));
   const elements = [];
   for (const el of document.querySelectorAll(SEL)) {
     const rects = el.getClientRects();
@@ -73,7 +75,7 @@ function inPageMap(ignore) {
     const r = el.getBoundingClientRect();
     const e = {
       role: roleOf(el), name: nameOf(el), tag: el.tagName.toLowerCase(),
-      visible: rects.length > 0 && st.visibility !== 'hidden' && st.display !== 'none' && r.width > 0 && r.height > 0,
+      visible: reachable(el) && rects.length > 0 && st.visibility !== 'hidden' && st.display !== 'none' && r.width > 0 && r.height > 0,
       box: [Math.round(r.x + scrollX), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)],
       css: cssOf(el),
     };

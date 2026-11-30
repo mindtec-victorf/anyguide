@@ -41,4 +41,21 @@ async function map(ctx) {
   return { result: { url, title: m.title, cached, elements }, text: `${m.title} — ${url}\n${mapText(m)}` };
 }
 
-module.exports = { lint, map };
+/** Lints, captures what changed, then writes the site and the PDF; exits 1 when any procedure failed. */
+async function build(ctx) {
+  const started = Date.now();
+  const guide = loadGuide(ctx.configDir);
+  const voice = loadVoice(guide.voice);
+  const issues = lintGuide(guide, voice).filter((i) => i.level === 'error');
+  if (issues.length) throw new GuideError('lint', `${issues.length} lint error(s); run anyguide lint`, EXIT.FAILED, { issues });
+  const { captureGuide } = require('./capture');
+  const only = ctx.values.only ? ctx.values.only.split(',').map((s) => s.trim()) : null;
+  const cacheDir = path.join(ctx.configDir, '.anyguide');
+  const r = await captureGuide(guide, { only, fresh: !!ctx.values.fresh, cacheDir, voice });
+  const result = { ...r, ms: Date.now() - started };
+  const lines = [`captured ${r.captured.length}, unchanged ${r.skipped.length}, failed ${r.failed.length}, shots ${r.shots}`];
+  for (const f of r.failed) lines.push(`FAIL ${f.id} step ${f.step ?? '-'}: ${f.message}${f.candidates ? ' — candidates: ' + f.candidates.map((c) => `${c.role} "${c.name}"`).join(', ') : ''}`);
+  return { exit: r.failed.length ? EXIT.FAILED : EXIT.OK, result, text: lines.join('\n') + '\n' };
+}
+
+module.exports = { lint, map, build };
