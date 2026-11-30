@@ -67,7 +67,7 @@ function loadGuide(dir) {
   return {
     dir,
     system: { name: g.system?.name || 'Guide', base: g.system?.base || null, url: g.system?.url || null },
-    theme: rel(g.theme), voice: rel(g.voice), reset: g.reset || null, storageState: g.storageState || null,
+    site: path.resolve(dir, g.site || 'site'), theme: rel(g.theme), voice: rel(g.voice), reset: g.reset || null, storageState: g.storageState || null,
     mask: g.mask || [], ignore: g.ignore || [], viewport: g.viewport || { width: 1280, height: 900 },
     modules,
   };

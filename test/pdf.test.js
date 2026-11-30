@@ -38,6 +38,16 @@ test('the print view loads its images eagerly and holds every procedure', async 
   assert.match(html, /<a href="https:\/\/crm\.acme\.com\/help">https:\/\/crm\.acme\.com\/help<\/a>/);
 });
 
+test('site: in guide.yaml writes the site to another folder', async () => {
+  const cfg = guide();
+  fs.appendFileSync(path.join(cfg, 'guide.yaml'), 'site: ../public/help\n');
+  const r = await run(['build', '--json', '--config', cfg]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.ok(fs.existsSync(path.join(cfg, '..', 'public', 'help', 'index.html')));
+  assert.ok(fs.existsSync(path.join(cfg, '..', 'public', 'help', 'manual.pdf')));
+  assert.ok(!fs.existsSync(path.join(cfg, 'site')));
+});
+
 test('a failed procedure still yields the site, with exit 1', async () => {
   const cfg = guide(MODULE.replace('- click: Save', '- click: Nowhere'));
   const r = await run(['build', '--json', '--config', cfg]);

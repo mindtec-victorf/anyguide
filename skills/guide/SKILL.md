@@ -40,6 +40,7 @@ ignore: ['.clock']                    # selectors left out of change detection
 theme: ./brand                        # folder copied whole: theme.css, fonts, images, logo.svg|png
 voice: ./voice.json                   # step templates, words and labels in the guide's language
 viewport: { width: 1280, height: 900 }
+site: ../public/help                  # where the site is written (default: site)
 ```
 
 ## Module file

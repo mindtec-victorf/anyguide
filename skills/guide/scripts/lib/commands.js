@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const { EXIT, GuideError } = require('./contract');
 const { loadGuide, ID } = require('./source');
@@ -50,7 +51,7 @@ async function build(ctx) {
   if (issues.length) throw new GuideError('lint', `${issues.length} lint error(s); run anyguide lint`, EXIT.FAILED, { issues });
   const { captureGuide } = require('./capture');
   const { assertOwnSite } = require('./render');
-  if (!ctx.values['no-site']) assertOwnSite(path.join(ctx.configDir, 'site'));
+  if (!ctx.values['no-site']) assertOwnSite(guide.site);
   const only = ctx.values.only ? ctx.values.only.split(',').map((s) => s.trim()) : null;
   const cacheDir = path.join(ctx.configDir, '.anyguide');
   const r = await captureGuide(guide, { only, fresh: !!ctx.values.fresh, cacheDir, voice });
@@ -59,7 +60,7 @@ async function build(ctx) {
   if (!ctx.values['no-site']) {
     const { renderSite } = require('./render');
     const { renderPdf } = require('./pdf');
-    const site = path.join(ctx.configDir, 'site');
+    const site = guide.site;
     const s = renderSite(guide, { cacheDir, voice, out: site, pdf: 'manual.pdf' });
     result.site = site;
     result.pages = s.pages;
@@ -92,7 +93,7 @@ async function record(ctx) {
 
 /** Adds a procedure from an anyguide.steps/1 file; the capture is redone by build. */
 async function importCmd(ctx) {
-  const fs = require('fs');
+
   const { authored, humanize, appendProcedure } = require('./author');
   const file = ctx.args[0];
   if (!file) throw new GuideError('usage', 'usage: anyguide import <steps.json> [--module m]', EXIT.USAGE);
@@ -112,8 +113,9 @@ async function place(ctx) {
   const { snippet, detectStack } = require('./place');
   const stack = ctx.values.stack || detectStack(ctx.cwd);
   const route = (ctx.values.route || '/help').replace(/\/+$/, '');
-  const site = path.relative(ctx.cwd, path.join(ctx.configDir, 'site')).split(path.sep).join('/') || '.';
-  const code = snippet(stack, { route, site, abs: path.join(ctx.configDir, 'site').split(path.sep).join('/') });
+  const siteDir = fs.existsSync(path.join(ctx.configDir, 'guide.yaml')) ? loadGuide(ctx.configDir).site : path.join(ctx.configDir, 'site');
+  const site = path.relative(ctx.cwd, siteDir).split(path.sep).join('/') || '.';
+  const code = snippet(stack, { route, site, abs: siteDir.split(path.sep).join('/') });
   const menu = `<a href="${route}/index.html">Help</a>`;
   const note = stack === 'nginx' ? 'This location is public; put it behind the same login as the system.' : stack === 'iframe' ? `Serve ${site} at ${route}/ behind the system's login, then embed it.` : 'Replace the login guard with the one the system already uses.';
   return { result: { stack, route, site, snippet: code, menu, note }, text: `${code}\nMenu item:\n${menu}\n\n${note}\n` };

@@ -6,7 +6,7 @@ The agent-facing reference — guide format, steps, capture rules and exit codes
 ## Output
 
 ```
-userguide/site/index.html                 help home: search, topics, common tasks, what's new
+userguide/site/index.html                 help home (or the folder in `site:`): search, topics, common tasks, what's new
 userguide/site/<module>/index.html        module: summary, procedures, screens, fields, concepts, FAQ
 userguide/site/<module>/<procedure>.html  one article per procedure
 userguide/site/shots/*.webp               screenshots, named by content hash
