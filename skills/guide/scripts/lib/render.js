@@ -66,7 +66,7 @@ function procedureBody(proc, doc, ctx, root) {
 /** Renders the step-count, minutes and profile chips of a procedure. */
 function chips(proc, ctx) {
   const L = ctx.labels;
-  const out = [`<span class="ug-chip">${ICONS.list}${proc.steps.length} ${esc(L.steps)}</span>`];
+  const out = [`<span class="ug-chip">${ICONS.list}${esc(L.stepCount.replace('{n}', proc.steps.length))}</span>`];
   if (proc.minutes) out.push(`<span class="ug-chip">${ICONS.clock}${esc(L.minutes.replace('{n}', proc.minutes))}</span>`);
   if (proc.profile) out.push(`<span class="ug-chip">${ICONS.user}${esc(proc.profile)}</span>`);
   return `<div class="ug-chips">${out.join('')}</div>`;
@@ -104,7 +104,7 @@ function blockHtml(b, index, m, ctx, root) {
 
 /** Renders the side navigation with the current module open and the current page marked. */
 function side(ctx, root, curModule, curHref) {
-  return `<nav class="ug-side" aria-label="${esc(ctx.labels.topics)}">${ctx.guide.modules.map((m) => `<details${m.id === curModule ? ' open' : ''}><summary>${esc(m.title)}</summary><a href="${root}${m.id}/index.html"${curHref === `${m.id}/index.html` ? ' aria-current="page"' : ''}>${esc(m.title)}</a>${ctx.procs[m.id].map((p) => `<a href="${root}${m.id}/${p.id}.html"${curHref === `${m.id}/${p.id}.html` ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</details>`).join('')}</nav>`;
+  return `<nav class="ug-side" aria-label="${esc(ctx.labels.topics)}">${ctx.guide.modules.map((m) => `<details${m.id === curModule ? ' open' : ''}><summary>${esc(m.title)}</summary><a href="${root}${m.id}/index.html"${curHref === `${m.id}/index.html` ? ' aria-current="page"' : ''}>${esc(ctx.labels.overview)}</a>${ctx.procs[m.id].map((p) => `<a href="${root}${m.id}/${p.id}.html"${curHref === `${m.id}/${p.id}.html` ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</details>`).join('')}</nav>`;
 }
 
 /** Wraps page content in the site layout: theme, header with search and PDF, embed switch and script. */
@@ -144,7 +144,7 @@ function homePage(ctx) {
   const news = ctx.guide.modules.flatMap((m) => m.blocks.filter((b) => blockType(b) === 'changelog').flatMap((b) => b.changelog.entries || []))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 3);
   const body = `<section class="ug-hero"><div class="ug-hero-in"><h1>${esc(L.home)}</h1><div class="ug-search ug-search-hero" data-placeholder="${esc(L.search)}" data-empty="${esc(L.noResults)}"></div></div></section>
-<div class="ug-wrap"><h2 class="ug-sec">${esc(L.topics)}</h2><div class="ug-topics">${ctx.guide.modules.map((m) => `<a class="ug-topic" href="${m.id}/index.html"><h3>${esc(m.title)}</h3>${m.summary ? `<p>${inline(m.summary)}</p>` : ''}<span class="ug-count">${ctx.procs[m.id].length} ${esc(L.steps)}</span></a>`).join('')}</div>
+<div class="ug-wrap"><h2 class="ug-sec">${esc(L.topics)}</h2><div class="ug-topics">${ctx.guide.modules.map((m) => `<a class="ug-topic" href="${m.id}/index.html"><h3>${esc(m.title)}</h3>${m.summary ? `<p>${inline(m.summary)}</p>` : ''}<span class="ug-count">${ctx.procs[m.id].length}</span></a>`).join('')}</div>
 <div class="ug-cols2"><section><h2 class="ug-sec">${esc(L.common)}</h2><ul class="ug-tasks">${tasks.map((p) => `<li><a href="${p.m.id}/${p.id}.html"><b>${esc(p.title)}</b><span>${esc(p.m.title)}</span></a></li>`).join('')}</ul></section>
 ${news.length ? `<section><h2 class="ug-sec">${esc(L.whatsNew)}</h2>${news.map((e) => `<div class="ug-news"><b>${esc(e.version)}</b> ${esc(e.date || '')}${(e.changes || []).map((c) => `<p>${inline(c)}</p>`).join('')}</div>`).join('')}</section>` : ''}</div></div>`;
   return layout(ctx, '', ctx.labels.home, body, 'ug-home');
@@ -158,7 +158,7 @@ function modulePage(m, ctx) {
   const body = `<div class="ug-docs">${side(ctx, root, m.id, `${m.id}/index.html`)}<article class="ug-article">
 <div class="ug-crumbs"><a href="${root}index.html">${esc(ctx.labels.home)}</a><span>/</span>${esc(m.title)}</div>
 <h1>${esc(m.title)}</h1>${m.summary ? `<p class="ug-lead">${inline(m.summary)}</p>` : ''}
-${procs.length ? `<ul class="ug-articles">${procs.map((p) => `<li><a href="${p.id}.html"><b>${esc(p.title)}</b><span>${p.steps.length} ${esc(ctx.labels.steps)}</span></a></li>`).join('')}</ul>` : ''}
+${procs.length ? `<ul class="ug-articles">${procs.map((p) => `<li><a href="${p.id}.html"><b>${esc(p.title)}</b><span>${esc(ctx.labels.stepCount.replace('{n}', p.steps.length))}</span></a></li>`).join('')}</ul>` : ''}
 ${blocks}</article></div>`;
   return layout(ctx, root, m.title, body);
 }

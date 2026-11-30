@@ -52,8 +52,20 @@ async function build(ctx) {
   const only = ctx.values.only ? ctx.values.only.split(',').map((s) => s.trim()) : null;
   const cacheDir = path.join(ctx.configDir, '.anyguide');
   const r = await captureGuide(guide, { only, fresh: !!ctx.values.fresh, cacheDir, voice });
-  const result = { ...r, ms: Date.now() - started };
+  const result = { ...r };
   const lines = [`captured ${r.captured.length}, unchanged ${r.skipped.length}, failed ${r.failed.length}, shots ${r.shots}`];
+  if (!ctx.values['no-site']) {
+    const { renderSite } = require('./render');
+    const { renderPdf } = require('./pdf');
+    const site = path.join(ctx.configDir, 'site');
+    const s = renderSite(guide, { cacheDir, voice, out: site, pdf: 'manual.pdf' });
+    result.site = site;
+    result.pages = s.pages;
+    result.pdf = path.join(site, 'manual.pdf');
+    result.pdfPages = await renderPdf(s.ctx, site, result.pdf);
+    lines.push(`site ${site} (${s.pages} pages), pdf ${result.pdf} (${result.pdfPages} pages)`);
+  }
+  result.ms = Date.now() - started;
   for (const f of r.failed) lines.push(`FAIL ${f.id} step ${f.step ?? '-'}: ${f.message}${f.candidates ? ' — candidates: ' + f.candidates.map((c) => `${c.role} "${c.name}"`).join(', ') : ''}`);
   return { exit: r.failed.length ? EXIT.FAILED : EXIT.OK, result, text: lines.join('\n') + '\n' };
 }

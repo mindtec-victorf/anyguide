@@ -15,7 +15,15 @@
   "no_value": "the value",
   "max_step_words": 20,
   "title_pattern": "^[A-Z][a-z]*(?<!ing)\\b",
-  "forbidden": ["\\bsimply\\b", "\\bjust\\b", "\\beasy\\b", "\\beasily\\b", "\\bplease\\b", "\\bsuccessfully\\b", "\\byou will need to\\b"],
+  "forbidden": [
+    "\\bsimply\\b",
+    "\\bjust\\b",
+    "\\beasy\\b",
+    "\\beasily\\b",
+    "\\bplease\\b",
+    "\\bsuccessfully\\b",
+    "\\byou will need to\\b"
+  ],
   "labels": {
     "home": "Help center",
     "search": "Search the guide",
@@ -39,6 +47,10 @@
     "minutes": "{n} min",
     "pdf": "Download PDF",
     "noResults": "No results",
-    "updated": "Updated"
+    "updated": "Updated",
+    "stepCount": "{n} steps",
+    "overview": "Overview",
+    "optional": "Optional",
+    "skip": "Skip to content"
   }
 }

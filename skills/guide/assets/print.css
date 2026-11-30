@@ -1,0 +1,29 @@
+@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+@page cover { margin: 0; }
+.ug-print { font-size: 10pt; line-height: 1.45; background: #fff; }
+.ug-print .ug-cover { page: cover; height: 297mm; box-sizing: border-box; padding: 80mm 22mm 0; background: var(--ug-hero-bg); color: #fff; }
+.ug-print .ug-cover h1 { font-size: 36pt; line-height: 1.1; margin: 0 0 6mm; color: #fff; }
+.ug-print .ug-cover p { margin: 0 0 2mm; font-size: 12pt; opacity: .9; }
+.ug-print .ug-cover img { height: 14mm; margin-bottom: 10mm; }
+.ug-print .ug-contents { break-before: page; }
+.ug-print .ug-contents h2 { font-size: 18pt; color: var(--ug-ink); margin: 0 0 6mm; }
+.ug-print .ug-contents a { display: block; padding: 2mm 3mm; margin: 0 0 1.5mm; background: var(--ug-soft); text-decoration: none; color: var(--ug-text); }
+.ug-print .ug-contents a.l2 { background: transparent; padding-left: 9mm; font-size: 9.5pt; }
+.ug-print .ug-module { break-before: page; }
+.ug-print .ug-module > h1 { font-size: 24pt; color: var(--ug-ink); margin: 0 0 2mm; }
+.ug-print .ug-lead { font-size: 11pt; margin: 0 0 4mm; color: var(--ug-muted); }
+.ug-print h2 { font-size: 13pt; color: var(--ug-ink); margin: 7mm 0 2mm; break-after: avoid; }
+.ug-print h3 { font-size: 11pt; margin: 4mm 0 1mm; break-after: avoid; }
+.ug-print .ug-procedure, .ug-print .ug-group, .ug-print .ug-screen, .ug-print .ug-concept, .ug-print .ug-result, .ug-print .ug-note, .ug-print tr { break-inside: avoid; }
+.ug-print .ug-shot { margin: 0 0 3mm; padding: 1.5mm; border-radius: 2mm; text-align: center; }
+.ug-print .ug-frame { display: inline-block; }
+.ug-print .ug-shot img { box-shadow: none; border: 0.3mm solid var(--ug-line); width: auto; max-width: 100%; max-height: 120mm; }
+.ug-print .ug-steps li, .ug-print .ug-legend li { grid-template-columns: 6mm 1fr; gap: 2mm; padding: 1mm 0; }
+.ug-print .ug-n, .ug-print .ug-mark { width: 5mm; height: 5mm; font-size: 7.5pt; line-height: 4mm; }
+.ug-print .ug-mark { transform: translate(1.5mm, -50%); border-width: 0.4mm; }
+.ug-print .ug-cursor { transform: scale(.7) translate(-3px, -2px); transform-origin: 0 0; }
+.ug-print .ug-ripple { display: none; }
+.ug-print .ug-chip { font-size: 8.5pt; padding: 0.8mm 3mm; }
+.ug-print .ug-result, .ug-print .ug-note { padding: 2.5mm 3.5mm; margin: 3mm 0; font-size: 9.5pt; }
+.ug-print table.ug-fields { table-layout: fixed; }
+.ug-print .ug-fields td { overflow-wrap: anywhere; }
