@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/media/logo.svg" width="112" alt="AnyGuide logo">
+</p>
+
 <h1 align="center">AnyGuide</h1>
 
 <p align="center"><b>An illustrated user manual of any web system, written by your AI agent from a few lines of intent.</b></p>
@@ -12,8 +16,13 @@
   <img src="https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black" alt="Linux">
   <br>
   <img src="https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=anthropic&logoColor=white" alt="Claude Code">
+  <img src="https://img.shields.io/badge/Codex-CLI-412991?logo=openai&logoColor=white" alt="Codex">
+  <img src="https://img.shields.io/badge/Cursor-CLI-000000?logo=cursor&logoColor=white" alt="Cursor">
+  <img src="https://img.shields.io/badge/Gemini_CLI-CLI-8E75B2?logo=googlegemini&logoColor=white" alt="Gemini CLI">
   <img src="https://img.shields.io/badge/any_agent-JSON_CLI-555555" alt="Any agent">
 </p>
+
+![A help center built by AnyGuide: search, a procedure with numbered screenshots and blurred personal data, the module page with its fields table](docs/media/tour.gif)
 
 Your agent writes what a user does — *click New customer, fill Name, click Save*. AnyGuide runs it
 once against your local app, writes each sentence, takes one screenshot per screen with personal data
@@ -64,6 +73,11 @@ blocks:
       result: The customer appears in the list.
   - fields: { route: /customers/new }
 ```
+
+That is the whole input. This is the article it becomes, with the customers' names, e-mails and
+phones blurred:
+
+<p align="center"><img src="docs/media/article.png" width="720" alt="The Create a customer article: two screenshots with the clicked button and numbered fields, and the steps written below"></p>
 
 Or record it: `anyguide record create-customer --start /customers` opens a window and writes the
 steps as you go.

@@ -20,7 +20,7 @@
 .ug-print .ug-shot img { box-shadow: none; border: 0.3mm solid var(--ug-line); width: auto; max-width: 100%; max-height: 120mm; }
 .ug-print .ug-steps li, .ug-print .ug-legend li { grid-template-columns: 6mm 1fr; gap: 2mm; padding: 1mm 0; }
 .ug-print .ug-n, .ug-print .ug-mark { width: 5mm; height: 5mm; font-size: 7.5pt; line-height: 4mm; }
-.ug-print .ug-mark { transform: translate(1.5mm, -50%); border-width: 0.4mm; }
+.ug-print .ug-mark { transform: translate(-50%, -50%); border-width: 0.4mm; }
 .ug-print .ug-cursor { transform: scale(.7) translate(-3px, -2px); transform-origin: 0 0; }
 .ug-print .ug-ripple { display: none; }
 .ug-print .ug-chip { font-size: 8.5pt; padding: 0.8mm 3mm; }

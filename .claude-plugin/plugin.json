@@ -1,6 +1,6 @@
 {
   "name": "anyguide",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Illustrated user manuals of any web system, hosted anywhere or embedded in the system.",
   "license": "PolyForm-Shield-1.0.0",
   "keywords": ["user-guide", "manual", "documentation", "screenshots", "playwright"],

@@ -106,6 +106,7 @@ test('the article shows each shot with its steps and marks placed in percent', (
   assert.match(html, /In <b>Name<\/b>, type <b>Maria Souza<\/b>\./);
   assert.match(html, /The name shows on invoices\./);
   assert.match(html, /class="ug-mark" style="left:[\d.]+%;top:[\d.]+%"/);
+  assert.match(html, /class="ug-mark" style="left:18\.75%;top:20%"/);
   assert.match(html, /class="ug-cursor"/);
   assert.match(html, /The customer appears in the list\./);
 });
@@ -127,6 +128,11 @@ test('search data loads on demand', () => {
   assert.doesNotMatch(f.read('index.html'), /<script[^>]+search\.json/);
   const index = JSON.parse(f.read('search.json'));
   assert.ok(index.some((e) => e.t === 'Create a customer' && e.h === 'customers/create-customer.html'));
+});
+
+test('a badge sits on the top-right corner of its field, never over the next one', () => {
+  const css = fixture().read('assets/guide.css');
+  assert.match(css, /\.ug \.ug-mark \{[^}]*transform: translate\(-50%, -50%\)/);
 });
 
 test('embed mode hides the site header', () => {
@@ -163,4 +169,5 @@ test('home lists topics, common tasks and what is new', () => {
   assert.match(html, /href="customers\/create-customer\.html"/);
   assert.match(html, /Export added\./);
   assert.match(html, /<span class="ug-count">2 procedures<\/span>/);
+  assert.match(fixture().read('customers/index.html'), /<span>1 step<\/span>/);
 });

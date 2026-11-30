@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- A field's number sits on its top-right corner, so it never covers the next field of a two-column form.
+- Counts use the singular label for one (`stepCountOne`, `procedureCountOne` in the voice).
+- README with the logo, a tour of a generated help center and a generated article.
+
 ## 1.0.0
 
 AnyGuide builds an illustrated user manual of any web system from intent steps.

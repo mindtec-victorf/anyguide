@@ -80,7 +80,7 @@
 .ug-shot { position: relative; margin: 14px 0 6px; border-radius: 12px; background: var(--ug-soft); padding: 10px; }
 .ug-frame { position: relative; }
 .ug-shot img { display: block; width: 100%; border-radius: 7px; box-shadow: 0 1px 0 var(--ug-line), 0 10px 30px rgba(0,0,0,.10); }
-.ug .ug-mark { position: absolute; transform: translate(6px, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--ug-badge-bg);
+.ug .ug-mark { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--ug-badge-bg);
   color: var(--ug-badge-fg); font-size: 13px; font-weight: 700; line-height: 22px; text-align: center; text-decoration: none; border: 2px solid #fff; }
 .ug-cursor { position: absolute; width: 26px; height: 30px; pointer-events: none; transform: translate(-3px, -2px); color: var(--ug-accent); }
 .ug-cursor svg { position: absolute; left: 0; top: 0; }
