@@ -28,7 +28,10 @@ Your agent writes what a user does — *click New customer, fill Name, click Sav
 once against your local app, writes each sentence, takes one screenshot per screen with personal data
 blurred, and builds a help center and a PDF. Host it anywhere, or serve it behind your system's login.
 
-- **Cheap to write.** Intent, not prose or selectors. The sentences come from a voice file.
+- **Cheap to write.** About ten lines of intent per procedure, no prose and no selectors. The
+  sentences come from a voice file.
+- **Fast.** A screen map answers in ~110 ms from the cache; a procedure goes from intent to site and
+  PDF in ~4 s, and a rebuild skips what did not change.
 - **Real screens.** Cropped screenshots with numbered fields and the click, taken from your app.
 - **Safe screenshots.** E-mails, document numbers, phones, cards and names are blurred before every shot.
 - **Any stack.** A static folder: Laravel, Django, Express, nginx, an `<iframe>`, S3 or Pages.
@@ -63,14 +66,21 @@ In Claude Code, add the plugin instead:
 
 ## Use
 
+**From any agent:** tell it to read [SKILL.md](skills/guide/SKILL.md) and run `anyguide <command> --json`.
+Claude Code reads it on its own.
+
+![An AI agent maps the form, writes the procedure as intent, runs anyguide build and shows the article it produced](docs/media/agent.gif)
+
+**From the command line:**
+
 ```bash
-anyguide init                      # userguide/guide.yaml: system name and local URL
+anyguide init                      # userguide/guide.yaml: set system.name and system.base
 anyguide map /customers/new        # the names to use as targets
 anyguide build                     # userguide/site/ and userguide/site/manual.pdf
 anyguide place                     # how to serve it behind your login, and the menu link
 ```
 
-A module:
+Between `map` and `build`, write a module and list it in `guide.yaml` (`modules: [customers]`):
 
 ```yaml
 title: Customers
@@ -90,8 +100,16 @@ blocks:
 Or record it: `anyguide record create-customer --start /customers` opens a window and writes the
 steps as you go.
 
-**From any agent:** tell it to read [SKILL.md](skills/guide/SKILL.md) and run `anyguide <command> --json`.
-Claude Code reads it on its own.
+**In CI:** with the app running at `system.base`, fail the job when a screen in the guide changed:
+
+```yaml
+- run: npm i -g playwright && npx playwright install --only-shell chromium
+- run: git clone --depth 1 https://github.com/mindtec-victorf/anyguide "$RUNNER_TEMP/anyguide"
+- run: node "$RUNNER_TEMP/anyguide/skills/guide/scripts/anyguide.js" check
+```
+
+`check` exits 6 and names the procedures whose screens changed, with the `anyguide build --only …`
+that updates them.
 
 ## Works on
 

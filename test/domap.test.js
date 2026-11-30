@@ -78,6 +78,13 @@ test('map command lists elements, then serves the cache', async () => {
   assert.deepEqual(second.json.elements, first.json.elements);
 });
 
+test('map works before the listed modules are written', async () => {
+  const cfg = writeGuide(tmpdir(), { 'guide.yaml': `system: { name: Acme, base: '${app.url}' }\nmodules: [customers]\n` });
+  const r = await run(['map', '/customers/new', '--json', '--config', cfg]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.ok(r.json.elements.length > 0);
+});
+
 test('map command refuses a public host before opening a browser', async () => {
   const dir = tmpdir();
   const cfg = writeGuide(dir, { 'guide.yaml': "system: { name: Acme, base: 'https://acme.com' }\nmodules: []\n" });
