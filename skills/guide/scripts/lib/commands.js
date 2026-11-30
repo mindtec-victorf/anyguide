@@ -1,7 +1,7 @@
 'use strict';
 const path = require('path');
 const { EXIT, GuideError } = require('./contract');
-const { loadGuide } = require('./source');
+const { loadGuide, ID } = require('./source');
 const { loadVoice } = require('./voice');
 const { lint: lintGuide } = require('./lint');
 
@@ -18,7 +18,7 @@ const MAP_TTL_MS = 10 * 60 * 1000;
 
 /** Lists a screen's elements by role and accessible name, from the cache when it is recent. */
 async function map(ctx) {
-  const { localBase, resolveUrl, openBrowser, settle } = require('./browser');
+  const { localBase, resolveUrl, openBrowser, settle, navError } = require('./browser');
   const { mapPage, MapCache, mapText } = require('./domap');
   if (!ctx.args[0]) throw new GuideError('usage', 'usage: anyguide map <url|path>', EXIT.USAGE);
   const guide = loadGuide(ctx.configDir);
@@ -29,7 +29,7 @@ async function map(ctx) {
   if (!m) {
     const b = await openBrowser(guide);
     try {
-      await b.page.goto(url).catch((e) => { throw new GuideError('app_down', `cannot open ${url}: ${e.message.split('\n')[0]}`, EXIT.APP_DOWN); });
+      await b.page.goto(url).catch((e) => { throw navError(b.page, url, e); });
       await settle(b.page);
       m = await mapPage(b.page, { ignore: guide.ignore });
       cache.put(url, m);
@@ -49,6 +49,8 @@ async function build(ctx) {
   const issues = lintGuide(guide, voice).filter((i) => i.level === 'error');
   if (issues.length) throw new GuideError('lint', `${issues.length} lint error(s); run anyguide lint`, EXIT.FAILED, { issues });
   const { captureGuide } = require('./capture');
+  const { assertOwnSite } = require('./render');
+  if (!ctx.values['no-site']) assertOwnSite(path.join(ctx.configDir, 'site'));
   const only = ctx.values.only ? ctx.values.only.split(',').map((s) => s.trim()) : null;
   const cacheDir = path.join(ctx.configDir, '.anyguide');
   const r = await captureGuide(guide, { only, fresh: !!ctx.values.fresh, cacheDir, voice });
@@ -96,7 +98,7 @@ async function importCmd(ctx) {
   if (!file) throw new GuideError('usage', 'usage: anyguide import <steps.json> [--module m]', EXIT.USAGE);
   let doc;
   try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new GuideError('bad_steps', `cannot read ${file}: ${e.message}`, EXIT.USAGE); }
-  if (doc.schema !== 'anyguide.steps/1' || !doc.id || !doc.start || !Array.isArray(doc.steps)) throw new GuideError('bad_steps', `${file} is not an anyguide.steps/1 document`, EXIT.USAGE);
+  if (doc.schema !== 'anyguide.steps/1' || !ID.test(String(doc.id ?? '')) || !doc.start || !Array.isArray(doc.steps)) throw new GuideError('bad_steps', `${file} is not an anyguide.steps/1 document`, EXIT.USAGE);
   const guide = loadGuide(ctx.configDir);
   const module = ctx.values.module || guide.modules[0]?.id || 'guide';
   const proc = { id: doc.id, title: doc.title || humanize(doc.id), start: doc.start, steps: authored(doc.steps) };

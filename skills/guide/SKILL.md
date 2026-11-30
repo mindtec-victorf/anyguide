@@ -89,12 +89,15 @@ blocks:
 ## Capture
 
 - One headless Chromium per build. Only `localhost`, `*.localhost`, private IPv4 and `::1`; navigation
-  that leaves the base origin is blocked.
+  or a redirect that leaves the base origin is blocked before the request (exit 2).
+- Ids of modules and blocks are letters, digits, `-` and `_`. `build` refuses to replace a `site/`
+  folder it did not create (`site_not_ours`).
 - One WebP per screen state: a new screenshot starts when the URL changes, a dialog opens or the screen's
   structure changes. It is taken before the click that leaves the state, with the fields filled, and
   cropped to the band holding the targets.
+- Shadow DOM (open roots) is mapped, targeted and blurred like the page.
 - Before every shot, e-mails, CPF/CNPJ, phone and card numbers, names in name columns, the signed-in
-  user and `mask` selectors are blurred in the page. Values the guide types stay visible. If blurring
+  user, selects showing such values and `mask` selectors are blurred in the page. Values the guide types stay visible. If blurring
   fails the build stops with exit 5.
 - Steps really run: a Save writes to the local database. Use `reset` to return to a known state.
 - A rebuild skips a procedure whose text and visited screens are unchanged; `--fresh` forces it,
@@ -115,7 +118,8 @@ failing procedure are kept and the other procedures still build.
 
 `anyguide check` maps every screen the guide visited and exits 6 when any changed, with
 `update: anyguide build --only <ids>`. Reasons: `structure`, `source` (the procedure was edited),
-`not-captured`.
+`settings` (`mask`, viewport or voice changed), `not-captured`. Table rows are left out, so new data
+does not count as a change.
 
 ## Exit codes
 

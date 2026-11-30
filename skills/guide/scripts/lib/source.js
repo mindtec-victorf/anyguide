@@ -6,6 +6,7 @@ const { EXIT, GuideError } = require('./contract');
 
 const ACTIONS = ['click', 'fill', 'select', 'check', 'upload', 'press', 'hover', 'goto', 'show'];
 const EXTRAS = ['why', 'result', 'say', 'text', 'group', 'optional'];
+const ID = /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$/;
 const BLOCKS = ['concept', 'screen', 'fields', 'procedure', 'admonition', 'faq', 'glossary', 'changelog'];
 
 /** Reads a YAML file into plain data, naming the file and line on a syntax error. */
@@ -53,6 +54,7 @@ function loadGuide(dir) {
   const g = readYaml(file);
   const rel = (p) => (p ? path.resolve(dir, p) : null);
   const modules = (g.modules || []).map((id) => {
+    if (!ID.test(String(id))) throw new GuideError('bad_guide', `module id "${id}" must be letters, digits, - or _`, EXIT.FAILED);
     const m = readYaml(path.join(dir, `${id}.yaml`));
     const blocks = (m.blocks || []).map((b) => {
       if (blockType(b) !== 'procedure') return b;
@@ -96,4 +98,4 @@ function capturables(guide) {
   }).filter(Boolean));
 }
 
-module.exports = { ACTIONS, BLOCKS, loadGuide, readYaml, expandStep, parseTarget, blockType, procedures, capturables, fieldsId };
+module.exports = { ID, ACTIONS, BLOCKS, loadGuide, readYaml, expandStep, parseTarget, blockType, procedures, capturables, fieldsId };

@@ -6,6 +6,7 @@ const { stepText } = require('./voice');
 const { MapCache } = require('./domap');
 const { fieldsFromMap } = require('./autoblocks');
 const { readSteps } = require('./capture');
+const { EXIT, GuideError } = require('./contract');
 
 const ASSETS = path.join(__dirname, '..', '..', 'assets');
 const NEUTRAL = path.join(__dirname, '..', '..', 'themes', 'neutral');
@@ -78,7 +79,7 @@ function blockHtml(b, index, m, ctx, root) {
   const d = b[type] || {};
   const L = ctx.labels;
   if (type === 'concept') {
-    const rel = (d.related || []).filter((r) => ctx.links[r]).map((r) => `<a href="${root}${ctx.links[r].href}">${esc(ctx.links[r].title)}</a>`).join(', ');
+    const rel = (d.related || []).filter((r) => ctx.links[r]).map((r) => `<a href="${root}${esc(ctx.links[r].href)}">${esc(ctx.links[r].title)}</a>`).join(', ');
     return `<section class="ug-concept-sec" id="${esc(d.id)}"><h2>${esc(d.title)}</h2><div class="ug-concept"><p>${inline(d.definition)}</p>${d.example ? `<p>${inline(d.example)}</p>` : ''}${rel ? `<p class="ug-rel">${rel}</p>` : ''}</div></section>`;
   }
   if (type === 'screen') {
@@ -104,7 +105,7 @@ function blockHtml(b, index, m, ctx, root) {
 
 /** Renders the side navigation with the current module open and the current page marked. */
 function side(ctx, root, curModule, curHref) {
-  return `<nav class="ug-side" aria-label="${esc(ctx.labels.topics)}">${ctx.guide.modules.map((m) => `<details${m.id === curModule ? ' open' : ''}><summary>${esc(m.title)}</summary><a href="${root}${m.id}/index.html"${curHref === `${m.id}/index.html` ? ' aria-current="page"' : ''}>${esc(ctx.labels.overview)}</a>${ctx.procs[m.id].map((p) => `<a href="${root}${m.id}/${p.id}.html"${curHref === `${m.id}/${p.id}.html` ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</details>`).join('')}</nav>`;
+  return `<nav class="ug-side" aria-label="${esc(ctx.labels.topics)}">${ctx.guide.modules.map((m) => `<details${m.id === curModule ? ' open' : ''}><summary>${esc(m.title)}</summary><a href="${root}${esc(m.id)}/index.html"${curHref === `${m.id}/index.html` ? ' aria-current="page"' : ''}>${esc(ctx.labels.overview)}</a>${ctx.procs[m.id].map((p) => `<a href="${root}${esc(m.id)}/${esc(p.id)}.html"${curHref === `${m.id}/${p.id}.html` ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</details>`).join('')}</nav>`;
 }
 
 /** Wraps page content in the site layout: theme, header with search and PDF, embed switch and script. */
@@ -144,8 +145,8 @@ function homePage(ctx) {
   const news = ctx.guide.modules.flatMap((m) => m.blocks.filter((b) => blockType(b) === 'changelog').flatMap((b) => b.changelog.entries || []))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 3);
   const body = `<section class="ug-hero"><div class="ug-hero-in"><h1>${esc(L.home)}</h1><div class="ug-search ug-search-hero" data-placeholder="${esc(L.search)}" data-empty="${esc(L.noResults)}"></div></div></section>
-<div class="ug-wrap"><h2 class="ug-sec">${esc(L.topics)}</h2><div class="ug-topics">${ctx.guide.modules.map((m) => `<a class="ug-topic" href="${m.id}/index.html"><h3>${esc(m.title)}</h3>${m.summary ? `<p>${inline(m.summary)}</p>` : ''}<span class="ug-count">${ctx.procs[m.id].length}</span></a>`).join('')}</div>
-<div class="ug-cols2"><section><h2 class="ug-sec">${esc(L.common)}</h2><ul class="ug-tasks">${tasks.map((p) => `<li><a href="${p.m.id}/${p.id}.html"><b>${esc(p.title)}</b><span>${esc(p.m.title)}</span></a></li>`).join('')}</ul></section>
+<div class="ug-wrap"><h2 class="ug-sec">${esc(L.topics)}</h2><div class="ug-topics">${ctx.guide.modules.map((m) => `<a class="ug-topic" href="${esc(m.id)}/index.html"><h3>${esc(m.title)}</h3>${m.summary ? `<p>${inline(m.summary)}</p>` : ''}<span class="ug-count">${ctx.procs[m.id].length}</span></a>`).join('')}</div>
+<div class="ug-cols2"><section><h2 class="ug-sec">${esc(L.common)}</h2><ul class="ug-tasks">${tasks.map((p) => `<li><a href="${esc(p.m.id)}/${esc(p.id)}.html"><b>${esc(p.title)}</b><span>${esc(p.m.title)}</span></a></li>`).join('')}</ul></section>
 ${news.length ? `<section><h2 class="ug-sec">${esc(L.whatsNew)}</h2>${news.map((e) => `<div class="ug-news"><b>${esc(e.version)}</b> ${esc(e.date || '')}${(e.changes || []).map((c) => `<p>${inline(c)}</p>`).join('')}</div>`).join('')}</section>` : ''}</div></div>`;
   return layout(ctx, '', ctx.labels.home, body, 'ug-home');
 }
@@ -158,7 +159,7 @@ function modulePage(m, ctx) {
   const body = `<div class="ug-docs">${side(ctx, root, m.id, `${m.id}/index.html`)}<article class="ug-article">
 <div class="ug-crumbs"><a href="${root}index.html">${esc(ctx.labels.home)}</a><span>/</span>${esc(m.title)}</div>
 <h1>${esc(m.title)}</h1>${m.summary ? `<p class="ug-lead">${inline(m.summary)}</p>` : ''}
-${procs.length ? `<ul class="ug-articles">${procs.map((p) => `<li><a href="${p.id}.html"><b>${esc(p.title)}</b><span>${esc(ctx.labels.stepCount.replace('{n}', p.steps.length))}</span></a></li>`).join('')}</ul>` : ''}
+${procs.length ? `<ul class="ug-articles">${procs.map((p) => `<li><a href="${esc(p.id)}.html"><b>${esc(p.title)}</b><span>${esc(ctx.labels.stepCount.replace('{n}', p.steps.length))}</span></a></li>`).join('')}</ul>` : ''}
 ${blocks}</article></div>`;
   return layout(ctx, root, m.title, body);
 }
@@ -196,11 +197,22 @@ function copyTheme(theme, assets) {
   return logo || null;
 }
 
+const MARK = '.anyguide-site';
+
+/** Refuses to replace a site folder that holds files and was not written by AnyGuide. */
+function assertOwnSite(out) {
+  if (fs.existsSync(out) && !fs.existsSync(path.join(out, MARK)) && fs.readdirSync(out).length) {
+    throw new GuideError('site_not_ours', `${out} exists and was not created by anyguide; move it or use another --config`, EXIT.USAGE);
+  }
+}
+
 /** Writes the static site: home, one page per module and per procedure, shots, search index and assets. */
 function renderSite(guide, { cacheDir, voice, out, pdf = null }) {
+  assertOwnSite(out);
   fs.rmSync(out, { recursive: true, force: true });
   const assets = path.join(out, 'assets');
   fs.mkdirSync(assets, { recursive: true });
+  fs.writeFileSync(path.join(out, MARK), '');
   for (const f of ['guide.css', 'guide.js']) fs.copyFileSync(path.join(ASSETS, f), path.join(assets, f));
   const procs = Object.fromEntries(guide.modules.map((m) => [m.id, m.blocks.filter((b) => blockType(b) === 'procedure').map((b) => b.procedure)]));
   const links = {};
@@ -239,4 +251,4 @@ function renderSite(guide, { cacheDir, voice, out, pdf = null }) {
   return { pages, bytes, ctx };
 }
 
-module.exports = { renderSite, esc, inline, shotHtml, procedureBody, blockHtml, chips, copyTheme, ICONS };
+module.exports = { renderSite, assertOwnSite, esc, inline, shotHtml, procedureBody, blockHtml, chips, copyTheme, ICONS };

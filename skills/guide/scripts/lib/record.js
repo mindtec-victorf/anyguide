@@ -2,6 +2,8 @@
 const { openBrowser, resolveUrl, settle } = require('./browser');
 const { inPageMap } = require('./domap');
 const { humanize, authored, appendProcedure } = require('./author');
+const { ID } = require('./source');
+const { EXIT, GuideError } = require('./contract');
 
 /** Builds the script injected in every page of a recording: it reports clicks and changes by accessible name. */
 function recorderScript() {
@@ -38,6 +40,7 @@ function recorderScript() {
 
 /** Opens the start page in a browser window, records what the person does until the window closes or Ctrl+Enter, and appends the procedure to the module. */
 async function record(id, start, guide, { headless = false, module, drive } = {}) {
+  if (!ID.test(String(id))) throw new GuideError('usage', `id "${id}" must be letters, digits, - or _`, EXIT.USAGE);
   const b = await openBrowser(guide, { headless });
   const events = [];
   let done;

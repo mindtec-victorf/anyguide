@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const yaml = require('./vendor/js-yaml');
 const { EXIT, GuideError } = require('./contract');
-const { readYaml } = require('./source');
+const { readYaml, ID } = require('./source');
 const { inPageMap } = require('./domap');
 const { openBrowser, resolveUrl, settle } = require('./browser');
 const { perform, open } = require('./capture');
@@ -33,6 +33,7 @@ function authoredStep(s, label) {
 
 /** Replays a legacy procedure by its selectors to learn each target's accessible name; after the first miss the rest keep their selectors. */
 async function convertProcedure(b, d, report) {
+  if (!ID.test(String(d.id ?? ''))) throw new GuideError('usage', `procedure id "${d.id}" must be letters, digits, - or _`, EXIT.USAGE);
   const steps = [];
   let lost = false;
   await open(b.page, resolveUrl(b.base, d.route));
@@ -72,6 +73,7 @@ async function importLegacy(srcDir, guide) {
     for (const f of files) {
       const m = readYaml(path.join(srcDir, f));
       const id = String(m.module || f.replace(/\.ya?ml$/, '').replace(/^\d+-/, ''));
+      if (!ID.test(id)) throw new GuideError('usage', `module id "${id}" in ${f} must be letters, digits, - or _`, EXIT.USAGE);
       const target = path.join(guide.dir, `${id}.yaml`);
       if (fs.existsSync(target)) throw new GuideError('exists', `${target} already exists`, EXIT.USAGE);
       const blocks = [];

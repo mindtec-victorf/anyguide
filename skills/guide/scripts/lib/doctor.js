@@ -52,7 +52,9 @@ async function init(ctx) {
   if (fs.existsSync(file)) throw new GuideError('exists', `${file} already exists`, EXIT.USAGE);
   fs.mkdirSync(ctx.configDir, { recursive: true });
   fs.writeFileSync(file, TEMPLATE);
-  fs.writeFileSync(path.join(ctx.configDir, '.gitignore'), '.anyguide/\n');
+  const ignore = path.join(ctx.configDir, '.gitignore');
+  const current = fs.existsSync(ignore) ? fs.readFileSync(ignore, 'utf8') : '';
+  if (!/^\.anyguide\/?$/m.test(current)) fs.writeFileSync(ignore, current + (current && !current.endsWith('\n') ? '\n' : '') + '.anyguide/\n');
   return { result: { guide: file }, text: `created ${file}\n` };
 }
 

@@ -1,5 +1,5 @@
 'use strict';
-const { ACTIONS, BLOCKS, blockType } = require('./source');
+const { ID, ACTIONS, BLOCKS, blockType } = require('./source');
 const { stepText } = require('./voice');
 
 const REQUIRED = { procedure: ['id', 'title', 'start', 'steps'], concept: ['id', 'title', 'definition'], screen: ['id', 'title', 'route'], admonition: ['kind', 'text'] };
@@ -23,6 +23,7 @@ function lint(guide, voice) {
       const data = b[type] || {};
       if (!BLOCKS.includes(type)) { add(m.id, null, 'unknown-block', `unknown block "${type}"`); prev = type; continue; }
       for (const f of REQUIRED[type] || []) if (data[f] == null || data[f] === '') add(m.id, data.id ?? null, 'missing-field', `${type} needs "${f}"`);
+      if (data.id != null && !ID.test(String(data.id))) add(m.id, data.id, 'bad-id', `id "${data.id}" must be letters, digits, - or _`);
       if (data.id != null) {
         if (seen.has(data.id)) add(m.id, data.id, 'duplicate-id', `id "${data.id}" also used in ${seen.get(data.id)}`);
         else seen.set(data.id, m.id);

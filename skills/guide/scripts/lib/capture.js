@@ -9,7 +9,7 @@ const { stepText } = require('./voice');
 const { mapPage, structuralHash, MapCache } = require('./domap');
 const { resolveTarget } = require('./resolve');
 const { blur } = require('./censor');
-const { openBrowser, resolveUrl, settle } = require('./browser');
+const { openBrowser, resolveUrl, settle, navError } = require('./browser');
 
 const PAD = 90;
 const MIN_HEIGHT = 240;
@@ -25,15 +25,20 @@ function sourceHash(proc) {
   return sha(rest);
 }
 
-/** Reads the document boxes of the given css paths in the page; a missing element gives null. */
-function boxesOf(page, cssList) {
-  return page.evaluate((list) => list.map((css) => {
-    if (!css) return null;
-    const el = document.querySelector(css);
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return [Math.round(r.x + scrollX), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
-  }), cssList);
+/** Reads the document boxes of the given locators in the page, shadow roots included; a missing element gives null. */
+async function boxesOf(page, cssList) {
+  const [sx, sy] = await page.evaluate(() => [scrollX, scrollY]);
+  const out = [];
+  for (const css of cssList) {
+    const b = css ? await page.locator(css).first().boundingBox({ timeout: 1000 }).catch(() => null) : null;
+    out.push(b ? [Math.round(b.x + sx), Math.round(b.y + sy), Math.round(b.width), Math.round(b.height)] : null);
+  }
+  return out;
+}
+
+/** Fingerprints the guide settings that change a shot or its text: blur selectors and the voice. */
+function settingsHash(guide, voice) {
+  return sha({ mask: guide.mask, viewport: guide.viewport, templates: voice.templates, value: voice.value, no_value: voice.no_value });
 }
 
 /** Blurs the page and shoots the band that holds the group's targets as WebP, with one mark per step. */
@@ -79,12 +84,12 @@ async function perform(page, base, step, css, guideDir) {
   }
 }
 
-/** Opens a URL, reporting an unreachable app with exit 4. */
+/** Opens a URL, reporting a blocked redirect with exit 2 and an unreachable app with exit 4. */
 async function open(page, url) {
   try {
     await page.goto(url);
   } catch (e) {
-    throw new GuideError('app_down', `cannot open ${url}: ${e.message.split('\n')[0]}`, EXIT.APP_DOWN);
+    throw navError(page, url, e);
   }
   await settle(page);
 }
@@ -141,7 +146,7 @@ async function captureProcedure(b, proc, ctx) {
   return {
     doc: {
       schema: 'anyguide.steps/1', id: proc.id, kind: proc.kind, module: proc.module, title: proc.title, start: proc.start,
-      source: sourceHash(proc), pages, at: new Date().toISOString(),
+      source: sourceHash(proc), settings: ctx.settings, pages, at: new Date().toISOString(),
       shots: shots.map(({ box, size, marks }) => ({ box, size, marks })),
       steps: out.map((e) => ({
         action: e.action, target: e.target, value: e.value, label: e.label,
@@ -178,7 +183,7 @@ function readSteps(cacheDir, id) {
 
 /** Tells whether a captured procedure still matches: same authored content and the same structure on every page it visited. */
 async function unchanged(b, proc, doc, ctx) {
-  if (!doc || doc.source !== sourceHash(proc)) return false;
+  if (!doc || doc.source !== sourceHash(proc) || doc.settings !== ctx.settings) return false;
   for (const p of doc.pages) {
     await open(b.page, p.url);
     const m = await mapPage(b.page, { ignore: ctx.guide.ignore });
@@ -204,7 +209,7 @@ async function captureGuide(guide, { only, fresh, cacheDir, voice }) {
   const result = { captured: [], skipped: [], failed: [], shots: 0 };
   const b = await openBrowser(guide);
   b.cdp = await b.context.newCDPSession(b.page);
-  const ctx = { guide, voice, maps: new MapCache(cacheDir) };
+  const ctx = { guide, voice, maps: new MapCache(cacheDir), settings: settingsHash(guide, voice) };
   try {
     for (const proc of list) {
       if (!fresh && await unchanged(b, proc, readSteps(cacheDir, proc.id), ctx)) { result.skipped.push(proc.id); continue; }
@@ -225,4 +230,4 @@ async function captureGuide(guide, { only, fresh, cacheDir, voice }) {
   return result;
 }
 
-module.exports = { captureGuide, captureProcedure, readSteps, sourceHash, unchanged, valueOf, perform, open };
+module.exports = { captureGuide, captureProcedure, readSteps, sourceHash, settingsHash, unchanged, valueOf, perform, open };

@@ -5,6 +5,8 @@ const path = require('path');
 const { EXIT, GuideError } = require('./contract');
 const { playwright } = require('./runtime');
 
+const BLOCKED = new WeakMap();
+
 const PRIVATE = [/^127\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2\d|3[01])\./];
 
 /** Tells whether a host name is localhost, a *.localhost name, a private IPv4 literal or ::1. */
@@ -40,15 +42,22 @@ async function openBrowser(guide, opts = {}) {
     viewport: guide.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce',
     storageState: state && fs.existsSync(state) ? state : undefined,
   });
-  await context.route('**/*', (route) => {
+  const blocked = [];
+  await context.route('**/*', async (route) => {
     const req = route.request();
-    if (req.isNavigationRequest() && !req.frame().parentFrame()) {
-      try { if (new URL(req.url()).origin !== base.origin) return route.abort('blockedbyclient'); } catch (_) { return route.abort(); }
-    }
     if (req.resourceType() === 'media') return route.abort();
-    return route.continue();
+    if (!req.isNavigationRequest() || req.frame().parentFrame()) return route.continue();
+    let url;
+    try { url = new URL(req.url()); } catch (_) { return route.abort(); }
+    if (url.origin !== base.origin) { blocked.push(url.href); return route.abort('blockedbyclient'); }
+    let res;
+    try { res = await route.fetch({ maxRedirects: 0 }); } catch (_) { return route.abort('connectionrefused'); }
+    const loc = res.status() >= 300 && res.status() < 400 && res.headers().location;
+    if (loc && new URL(loc, url).origin !== base.origin) { blocked.push(new URL(loc, url).href); return route.abort('blockedbyclient'); }
+    return route.fulfill({ response: res });
   });
   const page = await context.newPage();
+  BLOCKED.set(page, blocked);
   return { browser, context, page, base, close: () => browser.close() };
 }
 
@@ -60,4 +69,11 @@ async function settle(page) {
   await page.waitForTimeout(150);
 }
 
-module.exports = { isLocalHost, localBase, resolveUrl, openBrowser, settle };
+/** Explains a failed navigation: a blocked hop off the base origin is exit 2, anything else means the app is down. */
+function navError(page, url, e) {
+  const hops = BLOCKED.get(page) || [];
+  if (hops.length) return new GuideError('host_not_allowed', `${url} leads to ${hops[hops.length - 1]}, outside the base origin`, EXIT.USAGE);
+  return new GuideError('app_down', `cannot open ${url}: ${e.message.split('\n')[0]}`, EXIT.APP_DOWN);
+}
+
+module.exports = { isLocalHost, localBase, resolveUrl, openBrowser, settle, navError };

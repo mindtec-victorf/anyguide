@@ -26,7 +26,7 @@ function startApp(opts = {}) {
       return undefined;
     }
     if (url.pathname === '/customers') {
-      const rows = state.customers.map((c) => `<tr><td>${c.name}</td><td>${c.email}</td><td>${c.cpf}</td></tr>`).join('');
+      const rows = state.customers.map((c, i) => `<tr><td>${c.name}</td><td>${c.email}</td><td>${c.cpf}</td><td><a href="/customers/${i}">Edit</a></td></tr>`).join('');
       return send(200, page('Customers', `<h1>Customers</h1><a href="/customers/new" role="button">New customer</a>
 <table><thead><tr><th>Name</th><th>Email</th><th>CPF</th></tr></thead><tbody>${rows}</tbody></table>`));
     }
@@ -34,7 +34,7 @@ function startApp(opts = {}) {
       const extra = state.extra || url.searchParams.has('extra');
       return send(200, page('New customer', `<h1>New customer</h1>
 <form method="post" action="/customers">
-<label>Name <input name="name" required></label>
+<label>Name <span aria-hidden="true">*</span> <input name="name" required></label>
 <label>Email <input name="email" type="email" required></label>
 <label>Status <select name="status"><option>Active</option><option>Inactive</option></select></label>
 <label>CPF <input name="cpf" data-mask="000.000.000-00"></label>
@@ -48,6 +48,12 @@ ${extra ? '<label>Phone <input name="phone" type="tel"></label>' : ''}
     if (url.pathname === '/time') {
       return send(200, page('Time', `<h1>Clock</h1><p id="now">${new Date().toISOString()}</p>
 <form><input type="hidden" name="_token" value="${Math.random().toString(36).slice(2)}"><button type="button">Refresh</button></form>`));
+    }
+    if (url.pathname === '/bounce') { res.writeHead(302, { location: url.searchParams.get('to') }); return res.end(); }
+    if (url.pathname === '/shadow') {
+      return send(200, page('Shadow', `<h1>Shadow</h1><x-card></x-card><script>customElements.define('x-card', class extends HTMLElement {
+  connectedCallback() { const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<p class="who">ana@acme.com</p><label>Nota <input name="nota"></label><button type="button">Salvar</button>'; }
+});</script>`));
     }
     if (url.pathname === '/plain') return send(200, page('Plain', '<h1>Plain</h1><div class="icon-btn" onclick="1"></div><button type="button">Go</button>', false));
     return send(404, page('Not found', '<h1>Not found</h1>'));

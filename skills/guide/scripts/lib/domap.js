@@ -27,7 +27,7 @@ function inPageMap(ignore, only) {
   };
   const ownText = (node) => {
     const c = node.cloneNode(true);
-    c.querySelectorAll('input,select,textarea,script,style').forEach((x) => x.remove());
+    c.querySelectorAll('input,select,textarea,script,style,[aria-hidden=true]').forEach((x) => x.remove());
     return clean(c.textContent);
   };
   const nameOf = (el) => {
@@ -45,8 +45,8 @@ function inPageMap(ignore, only) {
     if (tag === 'dialog') return clean(el.querySelector('h1,h2,h3,legend')?.textContent || '');
     return clean(el.getAttribute('title') || el.getAttribute('placeholder') || el.querySelector('img[alt]')?.alt || '');
   };
-  const unique = (s) => { try { return document.querySelectorAll(s).length === 1; } catch (_) { return false; } };
-  const cssOf = (el) => {
+  const localCss = (el, root) => {
+    const unique = (s) => { try { return root.querySelectorAll(s).length === 1; } catch (_) { return false; } };
     const esc = (v) => CSS.escape(v);
     if (el.id && unique('#' + esc(el.id))) return '#' + esc(el.id);
     const tag = el.tagName.toLowerCase();
@@ -61,15 +61,22 @@ function inPageMap(ignore, only) {
       parts.unshift(sib.length > 1 ? `${t}:nth-of-type(${sib.indexOf(n) + 1})` : t);
       const s = parts.join(' > ');
       if (unique(s)) return s;
+      if (!n.parentElement) break;
       n = n.parentElement;
     }
     return parts.join(' > ');
   };
+  const cssOf = (el) => {
+    const root = el.getRootNode();
+    return root instanceof ShadowRoot ? `${cssOf(root.host)} >> ${localCss(el, root)}` : localCss(el, document);
+  };
+  const roots = [document];
+  for (let i = 0; i < roots.length; i++) roots[i].querySelectorAll('*').forEach((x) => { if (x.shadowRoot) roots.push(x.shadowRoot); });
   const isIgnored = (el) => ignore.some((s) => { try { return !!el.closest(s); } catch (_) { return false; } });
   const modal = document.querySelector('dialog:modal');
   const reachable = (el) => !el.closest('[inert]') && (!modal || modal.contains(el));
   const elements = [];
-  for (const el of only ? [only] : document.querySelectorAll(SEL)) {
+  for (const el of only ? [only] : roots.flatMap((r) => Array.from(r.querySelectorAll(SEL)))) {
     const rects = el.getClientRects();
     const st = getComputedStyle(el);
     const r = el.getBoundingClientRect();
@@ -85,6 +92,7 @@ function inPageMap(ignore, only) {
     if (mask) e.mask = mask;
     if (el.tagName === 'SELECT') e.options = Array.from(el.options).map((o) => clean(o.textContent));
     if (isIgnored(el)) e.ignored = true;
+    if (el.closest('tbody, [role=rowgroup], [role=row]')) e.row = true;
     elements.push(e);
   }
   return { url: location.href, title: clean(document.title), elements };
@@ -95,9 +103,9 @@ async function mapPage(page, opts = {}) {
   return page.evaluate(inPageMap, opts.ignore || []);
 }
 
-/** Hashes the structure of a map (role, name, type, required, options, visibility, order) and leaves values and ignored elements out. */
+/** Hashes the structure of a map (role, name, type, required, options, visibility, order) and leaves values, table rows and ignored elements out. */
 function structuralHash(map) {
-  const shape = map.elements.filter((e) => !e.ignored).map((e) => [e.role, e.name, e.type || '', !!e.required, (e.options || []).join('|'), e.visible]);
+  const shape = map.elements.filter((e) => !e.ignored && !e.row).map((e) => [e.role, e.name, e.type || '', !!e.required, (e.options || []).join('|'), e.visible]);
   return crypto.createHash('sha1').update(JSON.stringify(shape)).digest('hex');
 }
 

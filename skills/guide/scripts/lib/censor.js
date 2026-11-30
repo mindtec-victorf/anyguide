@@ -29,16 +29,22 @@ function inPageBlur({ mask, typed, users, nameHeader }) {
     return PATTERNS.some((re) => re.test(s)) || card(s);
   };
   const hits = new Set();
-  for (const sel of mask) document.querySelectorAll(sel).forEach((e) => hits.add(e));
-  for (const sel of users) { try { document.querySelectorAll(sel).forEach((e) => hits.add(e)); } catch (_) { continue; } }
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const p = n.parentElement;
-    if (p && !['SCRIPT', 'STYLE', 'TITLE'].includes(p.tagName) && sensitive(n.textContent)) hits.add(p);
+  const roots = [document];
+  for (let i = 0; i < roots.length; i++) roots[i].querySelectorAll('*').forEach((x) => { if (x.shadowRoot) roots.push(x.shadowRoot); });
+  const all = (sel) => roots.flatMap((r) => Array.from(r.querySelectorAll(sel)));
+  for (const sel of mask) all(sel).forEach((e) => hits.add(e));
+  for (const sel of users) { try { all(sel).forEach((e) => hits.add(e)); } catch (_) { continue; } }
+  for (const root of roots) {
+    const walker = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const p = n.parentElement;
+      if (p && !['SCRIPT', 'STYLE', 'TITLE', 'OPTION'].includes(p.tagName) && sensitive(n.textContent)) hits.add(p);
+    }
   }
-  for (const i of document.querySelectorAll('input,textarea')) if (sensitive(i.value)) hits.add(i);
+  for (const i of all('input,textarea')) if (sensitive(i.value)) hits.add(i);
+  for (const s of all('select')) if (Array.from(s.selectedOptions).some((o) => sensitive(o.textContent))) hits.add(s);
   const re = new RegExp(nameHeader, 'i');
-  for (const table of document.querySelectorAll('table')) {
+  for (const table of all('table')) {
     const heads = Array.from(table.querySelectorAll('thead th, tr:first-child th'));
     heads.forEach((th, col) => {
       if (!re.test(th.textContent.trim())) return;
