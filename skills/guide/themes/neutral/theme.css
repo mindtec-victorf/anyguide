@@ -1,0 +1,6 @@
+:root {
+  --ug-font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ug-ink: #1f3a5f; --ug-text: #26303a; --ug-muted: #5f6b7a; --ug-soft: #f4f6f8; --ug-line: #e2e6ea;
+  --ug-accent: #2f80ed; --ug-accent-strong: #1d63c9; --ug-badge-bg: #1d63c9; --ug-badge-fg: #ffffff;
+  --ug-hero-bg: #1f3a5f;
+}
