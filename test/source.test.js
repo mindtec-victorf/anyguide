@@ -76,15 +76,15 @@ test('lint flags forbidden words, unknown actions, related ids, titles and stack
   for (const r of ['forbidden-word', 'unknown-action', 'unknown-related', 'title-not-imperative', 'two-admonitions']) assert.ok(rules.includes(r), r);
 });
 
-test('lint command exits 1 on errors and lists them', () => {
-  const r = run(['lint', '--json', '--config', fixture('bad')]);
+test('lint command exits 1 on errors and lists them', async () => {
+  const r = await run(['lint', '--json', '--config', fixture('bad')]);
   assert.equal(r.code, 1);
   assert.equal(r.json.schema, 'anyguide.lint/1');
   assert.ok(r.json.issues.length >= 5);
 });
 
-test('lint command exits 0 on a clean guide', () => {
-  const r = run(['lint', '--json', '--config', fixture('basic')]);
+test('lint command exits 0 on a clean guide', async () => {
+  const r = await run(['lint', '--json', '--config', fixture('basic')]);
   assert.equal(r.code, 0, r.stdout);
   assert.equal(r.json.ok, true);
 });

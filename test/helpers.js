@@ -13,12 +13,21 @@ function tmpdir() {
   return dir;
 }
 
-/** Runs the CLI and returns its exit code, stdout, stderr and the parsed JSON line when present. */
+/** Runs the CLI without blocking the test process and resolves its exit code, stdout, stderr and parsed JSON line. */
 function run(args, opts = {}) {
-  const r = cp.spawnSync(process.execPath, [CLI, ...args], { cwd: opts.cwd, encoding: 'utf8', env: { ...process.env, ANYGUIDE_HOME: opts.home || tmpdir(), ...opts.env }, timeout: opts.timeout || 120000 });
-  let json = null;
-  try { json = JSON.parse(r.stdout.trim().split('\n').pop()); } catch (_) { json = null; }
-  return { code: r.status, stdout: r.stdout, stderr: r.stderr, json };
+  return new Promise((resolve) => {
+    const child = cp.spawn(process.execPath, [CLI, ...args], { cwd: opts.cwd, env: { ...process.env, ANYGUIDE_HOME: opts.home || tmpdir(), ...opts.env } });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    if (opts.input != null) child.stdin.end(opts.input);
+    child.on('close', (code) => {
+      let json = null;
+      try { json = JSON.parse(stdout.trim().split('\n').pop()); } catch (_) { json = null; }
+      resolve({ code, stdout, stderr, json });
+    });
+  });
 }
 
 /** Writes a guide folder from an object of file name to content. */
