@@ -1,0 +1,13 @@
+title: One
+blocks:
+  - procedure:
+      id: dup
+      title: Creating things
+      start: /x
+      steps:
+        - click: css:#raw
+        - fill: { Name: simply anything }
+        - jump: Somewhere
+  - concept: { id: dup, title: Twice, definition: Same id., related: [missing] }
+  - admonition: { kind: note, text: One. }
+  - admonition: { kind: tip, text: Two. }

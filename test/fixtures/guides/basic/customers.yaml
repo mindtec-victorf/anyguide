@@ -1,0 +1,19 @@
+title: Customers
+summary: Keep the customer base up to date.
+blocks:
+  - procedure:
+      id: create-customer
+      title: Create a customer
+      start: /customers
+      steps:
+        - click: New customer
+        - fill: { Name: Maria Souza, Email: maria@acme.com }
+        - select: { Status: Active }
+        - click: Save
+          why: The customer is listed right away.
+      result: The customer appears in the list.
+  - concept:
+      id: customer
+      title: What a customer is
+      definition: A person or company the team sells to.
+      related: [create-customer]

@@ -1,0 +1,5 @@
+system:
+  name: Acme CRM
+  base: http://127.0.0.1:1
+mask: ['.secret']
+modules: [customers]
