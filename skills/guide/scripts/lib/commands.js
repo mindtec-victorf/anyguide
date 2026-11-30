@@ -70,4 +70,13 @@ async function build(ctx) {
   return { exit: r.failed.length ? EXIT.FAILED : EXIT.OK, result, text: lines.join('\n') + '\n' };
 }
 
-module.exports = { lint, map, build };
+/** Tells which procedures changed since the last build; exits 6 when any did. */
+async function check(ctx) {
+  const guide = loadGuide(ctx.configDir);
+  const changed = await require('./check').check(guide, path.join(ctx.configDir, '.anyguide'));
+  const ids = [...new Set(changed.map((c) => c.procedure))];
+  const text = changed.length ? changed.map((c) => `${c.reason.padEnd(12)} ${c.procedure}${c.url ? ' ' + c.url : ''}`).join('\n') + `\nupdate: anyguide build --only ${ids.join(',')}\n` : 'up to date\n';
+  return { exit: changed.length ? EXIT.CHANGED : EXIT.OK, result: { changed, update: ids.length ? `anyguide build --only ${ids.join(',')}` : null }, text };
+}
+
+module.exports = { lint, map, build, check };
