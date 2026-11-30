@@ -1,0 +1,84 @@
+<h1 align="center">AnyGuide</h1>
+
+<p align="center"><b>An illustrated user manual of any web system, written by your AI agent from a few lines of intent.</b></p>
+
+<p align="center">
+  <a href="https://github.com/mindtec-victorf/anyguide/actions/workflows/ci.yml"><img src="https://github.com/mindtec-victorf/anyguide/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-blue.svg" alt="License: PolyForm Shield 1.0.0"></a>
+  <br>
+  <img src="https://img.shields.io/badge/Windows-supported-0078D6?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/WSL-supported-4E9A06?logo=linux&logoColor=white" alt="WSL">
+  <img src="https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white" alt="macOS">
+  <img src="https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black" alt="Linux">
+  <br>
+  <img src="https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=anthropic&logoColor=white" alt="Claude Code">
+  <img src="https://img.shields.io/badge/any_agent-JSON_CLI-555555" alt="Any agent">
+</p>
+
+Your agent writes what a user does — *click New customer, fill Name, click Save*. AnyGuide runs it
+once against your local app, writes each sentence, takes one screenshot per screen with personal data
+blurred, and builds a help center and a PDF. Host it anywhere, or serve it behind your system's login.
+
+- **Cheap to write.** Intent, not prose or selectors. The sentences come from a voice file.
+- **Real screens.** Cropped screenshots with numbered fields and the click, taken from your app.
+- **Safe screenshots.** E-mails, document numbers, phones, cards and names are blurred before every shot.
+- **Any stack.** A static folder: Laravel, Django, Express, nginx, an `<iframe>`, S3 or Pages.
+- **Stays current.** `anyguide check` tells which procedures' screens changed.
+
+## Install
+
+```bash
+npm i -g playwright && npx playwright install --only-shell chromium
+git clone https://github.com/mindtec-victorf/anyguide && cd anyguide && npm link
+```
+
+In Claude Code, add the plugin instead:
+
+```
+/plugin marketplace add mindtec-victorf/anyguide
+/plugin install anyguide@anyguide
+```
+
+## Use
+
+```bash
+anyguide init                      # userguide/guide.yaml: system name and local URL
+anyguide map /customers/new        # the names to use as targets
+anyguide build                     # userguide/site/ and userguide/site/manual.pdf
+anyguide place                     # how to serve it behind your login, and the menu link
+```
+
+A module:
+
+```yaml
+title: Customers
+blocks:
+  - procedure:
+      id: create-customer
+      title: Create a customer
+      start: /customers
+      steps:
+        - click: New customer
+        - fill: { Name: Maria Souza, Email: maria@acme.com }
+        - click: Save
+      result: The customer appears in the list.
+  - fields: { route: /customers/new }
+```
+
+Or record it: `anyguide record create-customer --start /customers` opens a window and writes the
+steps as you go.
+
+**From any agent:** tell it to read [SKILL.md](skills/guide/SKILL.md) and run `anyguide <command> --json`.
+Claude Code reads it on its own.
+
+## Works on
+
+Windows, WSL, macOS and Linux. Requires Node.js 22.13 or newer.
+
+## Learn more
+
+- [SKILL.md](skills/guide/SKILL.md): the full reference — blocks, steps, capture, exit codes.
+- [docs/reference.md](docs/reference.md): output, theming, hosting, performance.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to help.
+
+[PolyForm Shield 1.0.0](LICENSE): free to use and change, including at work; selling it or offering a competing product is not allowed.
