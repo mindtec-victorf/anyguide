@@ -117,4 +117,13 @@ async function place(ctx) {
   return { result: { stack, route, site, snippet: code, menu, note }, text: `${code}\nMenu item:\n${menu}\n\n${note}\n` };
 }
 
-module.exports = { lint, map, build, check, record, importCmd, place };
+/** Converts devkit user-guide 0.6 modules into this guide, learning target names from the running app. */
+async function importLegacy(ctx) {
+  const src = ctx.args[0];
+  if (!src) throw new GuideError('usage', 'usage: anyguide import-legacy <modules-dir>', EXIT.USAGE);
+  const report = await require('./legacy').importLegacy(path.resolve(src), loadGuide(ctx.configDir));
+  const text = `converted ${report.converted.join(', ') || 'nothing'}; ${report.kept_css.length} step(s) kept a css target; dropped ${report.dropped.map((d) => `${d.id} (${d.reason})`).join(', ') || 'nothing'}\n`;
+  return { result: report, text };
+}
+
+module.exports = { lint, map, build, check, record, importCmd, place, importLegacy };

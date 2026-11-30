@@ -2,7 +2,7 @@
 const { ACTIONS, BLOCKS, blockType } = require('./source');
 const { stepText } = require('./voice');
 
-const REQUIRED = { procedure: ['id', 'title', 'start', 'steps'], concept: ['id', 'title', 'definition'], screen: ['id', 'title', 'route'], fields: ['route'], admonition: ['kind', 'text'] };
+const REQUIRED = { procedure: ['id', 'title', 'start', 'steps'], concept: ['id', 'title', 'definition'], screen: ['id', 'title', 'route'], admonition: ['kind', 'text'] };
 const KINDS = ['note', 'tip', 'important', 'caution', 'warning'];
 
 /** Checks a guide's structure and wording against the voice and returns every issue found. */
@@ -33,6 +33,7 @@ function lint(guide, voice) {
         if (!KINDS.includes(data.kind)) add(m.id, null, 'bad-kind', `admonition kind must be one of ${KINDS.join(', ')}`);
         words(m.id, null, data.text);
       }
+      if (type === 'fields' && !data.route && !data.rows) add(m.id, data.id ?? null, 'missing-field', 'fields needs "route" or "rows"');
       if (type === 'concept') words(m.id, data.id, data.definition);
       if (type === 'procedure') {
         if (titleRe && data.title && !titleRe.test(data.title)) add(m.id, data.id, 'title-not-imperative', `title should start with a verb: ${data.title}`);

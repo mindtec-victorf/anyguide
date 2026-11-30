@@ -1,0 +1,30 @@
+module: customers
+title: Customers
+summary: Keep the customer base up to date.
+blocks:
+  - section-opener:
+      before_you_start: [Sign in as a manager.]
+  - screen:
+      id: customer-form
+      title: Customer form
+      route: /customers/new
+      sources: [resources/views/customers/form.blade.php]
+      callouts:
+        - { target: "input[name=name]", label: Name, text: Full name as on the document. }
+  - procedure:
+      id: create-customer
+      title: Create a customer
+      route: /customers
+      sources: [resources/views/customers/index.blade.php]
+      video: true
+      steps:
+        - { action: click, target: "a[href='/customers/new']", text: "Click **New customer**." }
+        - { action: fill, target: "input[name=name]", value: Maria, text: "In **Name**, type the full name.", why: It appears on invoices. }
+        - { action: click, target: "#details", text: "Click **Open details**." }
+        - { action: click, target: "div.nothing", text: "Click the panel." }
+  - fields:
+      rows:
+        - { field: Name, required: true, format: text }
+  - faq:
+      items:
+        - { q: Can I delete a customer?, a: No. }

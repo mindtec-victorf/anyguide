@@ -225,4 +225,4 @@ async function captureGuide(guide, { only, fresh, cacheDir, voice }) {
   return result;
 }
 
-module.exports = { captureGuide, captureProcedure, readSteps, sourceHash, unchanged, valueOf };
+module.exports = { captureGuide, captureProcedure, readSteps, sourceHash, unchanged, valueOf, perform, open };
