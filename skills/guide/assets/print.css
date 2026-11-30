@@ -27,3 +27,4 @@
 .ug-print .ug-result, .ug-print .ug-note { padding: 2.5mm 3.5mm; margin: 3mm 0; font-size: 9.5pt; }
 .ug-print table.ug-fields { table-layout: fixed; }
 .ug-print .ug-fields td { overflow-wrap: anywhere; }
+.ug-print .ug-cover a { color: #fff; }

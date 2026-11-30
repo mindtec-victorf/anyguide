@@ -23,9 +23,9 @@ function printHtml(ctx) {
   const html = `<!doctype html>
 <html lang="${esc(ctx.voice.locale)}">
 <head><meta charset="utf-8"><title>${esc(g.system.name)}</title>
-<link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/guide.css"><link rel="stylesheet" href="assets/print.css"></head>
+<link rel="stylesheet" href="assets/theme/theme.css"><link rel="stylesheet" href="assets/guide.css"><link rel="stylesheet" href="assets/print.css"></head>
 <body class="ug ug-print">
-<section class="ug-cover">${ctx.logo ? `<img src="assets/${ctx.logo}" alt="">` : ''}<h1>${esc(g.system.name)}</h1><p>${esc(L.home)}</p><p>${esc(L.updated)} ${date}</p></section>
+<section class="ug-cover">${ctx.logo ? `<img src="assets/theme/${ctx.logo}" alt="">` : ''}<h1>${esc(g.system.name)}</h1><p>${esc(L.home)}</p><p>${esc(L.updated)} ${date}</p>${g.system.url ? `<p><a href="${esc(g.system.url)}">${esc(g.system.url)}</a></p>` : ''}</section>
 <section class="ug-contents"><h2>${esc(L.contents)}</h2>${contents}</section>
 ${modules}
 </body></html>

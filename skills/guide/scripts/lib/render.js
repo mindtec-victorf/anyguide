@@ -111,7 +111,7 @@ function side(ctx, root, curModule, curHref) {
 /** Wraps page content in the site layout: theme, header with search and PDF, embed switch and script. */
 function layout(ctx, root, title, body, cls = '') {
   const L = ctx.labels;
-  const logo = ctx.logo ? `<img src="${root}assets/${ctx.logo}" alt="">` : '';
+  const logo = ctx.logo ? `<img src="${root}assets/theme/${ctx.logo}" alt="">` : '';
   return `<!doctype html>
 <html lang="${esc(ctx.voice.locale)}" data-root="${root}">
 <head>
@@ -119,7 +119,7 @@ function layout(ctx, root, title, body, cls = '') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(ctx.guide.system.name)}</title>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
-<link rel="stylesheet" href="${root}assets/theme.css">
+<link rel="stylesheet" href="${root}assets/theme/theme.css">
 <link rel="stylesheet" href="${root}assets/guide.css">
 </head>
 <body class="ug ug-site ${cls}">
@@ -188,13 +188,11 @@ function searchIndex(ctx) {
   return out;
 }
 
-/** Copies the theme over the neutral one: theme.css and an optional logo. */
+/** Copies the theme folder (theme.css, fonts, images, logo) into assets/theme, or the neutral theme without one; returns the logo file name. */
 function copyTheme(theme, assets) {
   const dir = theme && fs.existsSync(path.join(theme, 'theme.css')) ? theme : NEUTRAL;
-  fs.copyFileSync(path.join(dir, 'theme.css'), path.join(assets, 'theme.css'));
-  const logo = theme && ['logo.svg', 'logo.png'].find((f) => fs.existsSync(path.join(theme, f)));
-  if (logo) fs.copyFileSync(path.join(theme, logo), path.join(assets, logo));
-  return logo || null;
+  fs.cpSync(dir, path.join(assets, 'theme'), { recursive: true });
+  return ['logo.svg', 'logo.png'].find((f) => fs.existsSync(path.join(dir, f))) || null;
 }
 
 const MARK = '.anyguide-site';

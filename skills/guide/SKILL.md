@@ -31,13 +31,13 @@ window; what they do becomes intent steps. `anyguide import <file>` adds an `any
 ## guide.yaml
 
 ```yaml
-system: { name: Acme CRM, base: http://localhost:8080 }
+system: { name: Acme CRM, base: http://localhost:8080, url: https://crm.acme.com/help }
 modules: [customers, orders]          # one <id>.yaml per module, in this order
 storageState: .auth/state.json        # Playwright session file for a signed-in capture
 reset: php artisan db:seed --class=GuideSeeder   # runs before each captured procedure
 mask: ['.balance']                    # extra selectors to blur
 ignore: ['.clock']                    # selectors left out of change detection
-theme: ./brand                        # folder with theme.css (CSS variables) and logo.svg|png
+theme: ./brand                        # folder copied whole: theme.css, fonts, images, logo.svg|png
 voice: ./voice.json                   # step templates, words and labels in the guide's language
 viewport: { width: 1280, height: 900 }
 ```

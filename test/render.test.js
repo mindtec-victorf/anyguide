@@ -57,7 +57,13 @@ function fixture(themeCss) {
   new MapCache(cache).put('http://127.0.0.1:8080/customers/new', { url: 'x', title: 'New', elements: [
     { role: 'textbox', name: 'Name', required: true, visible: true }, { role: 'textbox', name: 'Email', visible: true, type: 'email' }] });
   let theme = null;
-  if (themeCss) { theme = path.join(dir, 'theme'); fs.mkdirSync(theme); fs.writeFileSync(path.join(theme, 'theme.css'), themeCss); }
+  if (themeCss) {
+    theme = path.join(dir, 'theme');
+    fs.mkdirSync(path.join(theme, 'fonts'), { recursive: true });
+    fs.writeFileSync(path.join(theme, 'theme.css'), themeCss);
+    fs.writeFileSync(path.join(theme, 'fonts', 'brand.woff2'), 'font');
+    fs.writeFileSync(path.join(theme, 'logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  }
   const guide = loadGuide(cfg);
   guide.theme = theme;
   const out = path.join(cfg, 'site');
@@ -131,8 +137,18 @@ test('embed mode hides the site header', () => {
 
 test('a theme replaces the default tokens on every page', () => {
   const f = fixture(':root { --ug-accent: #123456; }');
-  assert.match(f.read('assets/theme.css'), /#123456/);
-  for (const page of f.pages) assert.match(fs.readFileSync(page, 'utf8'), /assets\/theme\.css/);
+  assert.match(f.read('assets/theme/theme.css'), /#123456/);
+  for (const page of f.pages) assert.match(fs.readFileSync(page, 'utf8'), /assets\/theme\/theme\.css/);
+});
+
+test('the whole theme folder ships with the site, fonts and logo included', () => {
+  const f = fixture(':root { --ug-accent: #123456; }');
+  assert.equal(f.read('assets/theme/fonts/brand.woff2'), 'font');
+  assert.match(f.read('index.html'), /<img src="assets\/theme\/logo\.svg"/);
+});
+
+test('without a theme the neutral one is used', () => {
+  assert.match(fixture().read('assets/theme/theme.css'), /--ug-accent/);
 });
 
 test('authored text is escaped', () => {

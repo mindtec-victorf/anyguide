@@ -14,7 +14,7 @@ const MODULE = fs.readFileSync(path.join(__dirname, 'fixtures', 'guides', 'basic
 
 function guide(module = MODULE) {
   const dir = tmpdir();
-  return writeGuide(dir, { 'guide.yaml': `system: { name: Acme CRM, base: '${app.url}' }\nmodules: [customers]\n`, 'customers.yaml': module });
+  return writeGuide(dir, { 'guide.yaml': `system: { name: Acme CRM, base: '${app.url}', url: 'https://crm.acme.com/help' }\nmodules: [customers]\n`, 'customers.yaml': module });
 }
 
 test('build writes the site and an A4 PDF', async () => {
@@ -35,6 +35,7 @@ test('the print view loads its images eagerly and holds every procedure', async 
   assert.doesNotMatch(html, /loading="lazy"/);
   assert.match(html, /Create a customer/);
   assert.match(html, /href="#create-customer"/);
+  assert.match(html, /<a href="https:\/\/crm\.acme\.com\/help">https:\/\/crm\.acme\.com\/help<\/a>/);
 });
 
 test('a failed procedure still yields the site, with exit 1', async () => {

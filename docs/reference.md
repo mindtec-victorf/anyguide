@@ -11,7 +11,7 @@ userguide/site/<module>/index.html        module: summary, procedures, screens, 
 userguide/site/<module>/<procedure>.html  one article per procedure
 userguide/site/shots/*.webp               screenshots, named by content hash
 userguide/site/search.json                search index, loaded on first search
-userguide/site/manual.pdf                 A4 PDF: cover, linked contents, every module
+userguide/site/manual.pdf                 A4 PDF: cover (with system.url), linked contents, every module
 userguide/.anyguide/                      cache: screen maps, step documents, shots (git-ignored)
 ```
 
@@ -20,8 +20,9 @@ inside an `<iframe>`; internal links keep it. Search needs the site to be served
 
 ## Theme and voice
 
-`theme: <dir>` in `guide.yaml` points to a folder with `theme.css` and, optionally, `logo.svg` or
-`logo.png`. `theme.css` sets the variables:
+`theme: <dir>` in `guide.yaml` points to a folder that is copied whole to `assets/theme/`:
+`theme.css`, the fonts and images it references with relative `url()`, and an optional
+`logo.svg` or `logo.png`. `theme.css` sets the variables and may restyle any class:
 
 ```css
 :root {
