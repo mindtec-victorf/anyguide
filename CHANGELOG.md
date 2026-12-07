@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **License:** changed from PolyForm Shield 1.0.0 to AGPL-3.0, with a commercial license available.
+
 ## 1.0.2
 
 - `anyguide map` reads only the guide settings, so it works before the modules listed in `guide.yaml` are written.
