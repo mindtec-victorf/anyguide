@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const https = require('https');
-const yaml = require('./vendor/js-yaml');
+const yaml = require('./bundled/js-yaml');
 const { EXIT, GuideError } = require('./contract');
 const { playwright } = require('./runtime');
 

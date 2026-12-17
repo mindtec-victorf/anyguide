@@ -8,6 +8,8 @@
 
 - `anyguide map` reads only the guide settings, so it works before the modules listed in `guide.yaml` are written.
 - README: an agent at work, use from the command line and in CI, concrete timings.
+- Capture works with recent Chromium: local network access checks are off, so a page served through the capture route reaches its own WebSocket and a React or Next app hydrates.
+- The YAML parser ships in `lib/bundled/`: the plugin installer leaves out folders named `vendor`, so the installed plugin failed with `Cannot find module './vendor/js-yaml'`.
 
 ## 1.0.1
 

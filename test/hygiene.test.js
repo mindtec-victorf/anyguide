@@ -74,7 +74,7 @@ function commentsOf(src) {
 }
 
 test('code carries no comment other than function documentation', () => {
-  const offenders = jsFiles(['skills', 'test', 'perf', 'docs/media/make']).filter((f) => !f.includes(path.join('lib', 'vendor')))
+  const offenders = jsFiles(['skills', 'test', 'perf', 'docs/media/make']).filter((f) => !f.includes(path.join('lib', 'bundled')))
     .map((f) => [path.relative(ROOT, f), commentsOf(fs.readFileSync(f, 'utf8'))])
     .filter(([, lines]) => lines.length)
     .map(([f, lines]) => `${f}:${lines.join(',')}`);
@@ -86,4 +86,17 @@ test('the repository names no company or client', () => {
     .filter((f) => /\b(mindtec|sicoob)\b/i.test(fs.readFileSync(f, 'utf8').replace(/mindtec-victorf/gi, '')))
     .map((f) => path.relative(ROOT, f));
   assert.deepEqual(hits, []);
+});
+
+test('the plugin ships no folder named vendor, which the plugin installer leaves out', () => {
+  const found = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (!e.isDirectory() || e.name === 'node_modules') continue;
+      if (e.name === 'vendor') found.push(path.relative(ROOT, path.join(d, e.name)));
+      walk(path.join(d, e.name));
+    }
+  };
+  walk(path.join(ROOT, 'skills'));
+  assert.deepEqual(found, []);
 });
