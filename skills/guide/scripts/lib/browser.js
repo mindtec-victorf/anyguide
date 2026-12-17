@@ -33,7 +33,7 @@ function resolveUrl(base, value) {
   return u.href;
 }
 
-/** Opens one headless browser for the guide: local base only, its session, its viewport, navigation kept on the base origin. */
+/** Opens one headless browser for the guide: local base only, its session, its viewport, navigation kept on the base origin, and local network access granted to the base origin alone, where the browser knows that permission, so a document served through the route still reaches its own WebSocket. */
 async function openBrowser(guide, opts = {}) {
   const base = localBase(guide);
   const browser = await playwright().chromium.launch({ headless: opts.headless !== false });
@@ -42,6 +42,7 @@ async function openBrowser(guide, opts = {}) {
     viewport: guide.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce',
     storageState: state && fs.existsSync(state) ? state : undefined,
   });
+  await context.grantPermissions(['local-network-access'], { origin: base.origin }).catch(() => {});
   const blocked = [];
   await context.route('**/*', async (route) => {
     const req = route.request();

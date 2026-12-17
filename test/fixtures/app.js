@@ -1,4 +1,5 @@
 'use strict';
+const crypto = require('crypto');
 const http = require('http');
 
 const page = (title, body, user = true) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
@@ -55,8 +56,14 @@ ${extra ? '<label>Phone <input name="phone" type="tel"></label>' : ''}
   connectedCallback() { const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<p class="who">ana@acme.com</p><label>Nota <input name="nota"></label><button type="button">Salvar</button>'; }
 });</script>`));
     }
+    if (url.pathname === '/hydrated') return send(200, page('Hydrated', '<h1>Hydrated</h1><div id="root"></div><script src="/hydrate.js"></script>'));
+    if (url.pathname === '/hydrate.js') return send(200, "new WebSocket(location.origin.replace('http', 'ws') + '/live').onopen = () => { document.getElementById('root').innerHTML = '<button type=\"button\">Continue</button>'; };", 'text/javascript');
     if (url.pathname === '/plain') return send(200, page('Plain', '<h1>Plain</h1><div class="icon-btn" onclick="1"></div><button type="button">Go</button>', false));
     return send(404, page('Not found', '<h1>Not found</h1>'));
+  });
+  server.on('upgrade', (req, socket) => {
+    const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+    socket.end(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => {
     const url = `http://127.0.0.1:${server.address().port}`;

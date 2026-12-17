@@ -132,3 +132,18 @@ test('lint errors stop the build before capture', async () => {
   assert.equal(r.code, 1);
   assert.equal(r.json.reason, 'lint');
 });
+
+test('a page that renders only once its WebSocket opens is captured', async () => {
+  const g = guide('', `title: Customers
+blocks:
+  - procedure:
+      id: hydrated
+      title: Continue after loading
+      start: /hydrated
+      steps:
+        - click: Continue
+`);
+  const r = await run(['build', '--json', '--no-site', '--config', g.cfg]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(r.json.captured, ['hydrated']);
+});

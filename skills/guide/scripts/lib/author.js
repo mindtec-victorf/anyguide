@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const yaml = require('./vendor/js-yaml');
+const yaml = require('./bundled/js-yaml');
 const { EXIT, GuideError } = require('./contract');
 
 /** Turns an id such as create-customer into a title such as Create customer. */

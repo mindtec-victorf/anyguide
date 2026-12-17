@@ -1,13 +1,12 @@
 # Changelog
 
-## Unreleased
-
-- **License:** changed from PolyForm Shield 1.0.0 to AGPL-3.0, with a commercial license available.
-
 ## 1.0.2
 
+- **License:** changed from PolyForm Shield 1.0.0 to AGPL-3.0, with a commercial license available.
 - `anyguide map` reads only the guide settings, so it works before the modules listed in `guide.yaml` are written.
 - README: an agent at work, use from the command line and in CI, concrete timings.
+- Capture works with recent Chromium: the base origin gets the local network access permission, so a page served through the capture route reaches its own WebSocket and a React or Next app hydrates.
+- The YAML parser ships in `lib/bundled/`: the plugin installer leaves out folders named `vendor`, so the installed plugin failed with `Cannot find module './vendor/js-yaml'`.
 
 ## 1.0.1
 
